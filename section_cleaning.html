@@ -1,0 +1,733 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Data Cleaning – Marketing Campaign</title>
+<style>
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+  body {
+    font-family: -apple-system, "Segoe UI", system-ui, sans-serif;
+    font-size: 14px; line-height: 1.6;
+    background: #f7f8fa; color: #1f2328;
+  }
+
+  /* ── Header ── */
+  .header {
+    background: #1f2328; color: #fff;
+    padding: 36px 40px 28px;
+  }
+  .header .tag {
+    display: inline-block; background: #ef4444;
+    color: #fff; font-size: 11px; font-weight: 600;
+    letter-spacing: .08em; text-transform: uppercase;
+    padding: 3px 10px; border-radius: 20px; margin-bottom: 10px;
+  }
+  .header h1 { font-size: 26px; font-weight: 700; margin-bottom: 8px; }
+  .header p  { color: #adb5bd; font-size: 13.5px; max-width: 780px; line-height: 1.65; }
+
+  /* ── Container ── */
+  .container { max-width: 1000px; margin: 0 auto; padding: 36px 24px 70px; }
+
+  /* ── Section title ── */
+  .section-title {
+    font-size: 16px; font-weight: 700; color: #1f2328;
+    margin: 40px 0 16px;
+    padding-bottom: 8px; border-bottom: 2px solid #e5e7eb;
+    display: flex; align-items: center; gap: 8px;
+  }
+  .section-title .dot {
+    width: 10px; height: 10px; border-radius: 50%;
+    background: #3b82d4; display: inline-block; flex-shrink: 0;
+  }
+
+  /* ── Summary strip ── */
+  .summary-strip {
+    display: flex; gap: 14px; flex-wrap: wrap; margin-bottom: 36px;
+  }
+  .s-pill {
+    background: #fff; border: 1px solid #e5e7eb; border-radius: 8px;
+    padding: 14px 20px; min-width: 160px; flex: 1;
+    display: flex; flex-direction: column;
+  }
+  .s-pill .sp-label {
+    font-size: 11px; color: #57606a;
+    text-transform: uppercase; letter-spacing: .06em; margin-bottom: 4px;
+  }
+  .s-pill .sp-row  { display: flex; align-items: baseline; gap: 10px; }
+  .s-pill .sp-before { font-size: 20px; font-weight: 700; color: #ef4444; }
+  .s-pill .sp-after  { font-size: 20px; font-weight: 700; color: #10b981; }
+  .s-pill .sp-arrow  { font-size: 15px; color: #adb5bd; }
+  .s-pill .sp-sub    { font-size: 11px; color: #57606a; margin-top: 3px; }
+
+  /* ── Checks grid ── */
+  .checks-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+    gap: 12px; margin-bottom: 36px;
+  }
+  .check-card {
+    background: #fff; border: 1px solid #e5e7eb; border-radius: 10px;
+    padding: 14px 16px; display: flex; gap: 12px; align-items: flex-start;
+  }
+  .check-icon {
+    width: 30px; height: 30px; border-radius: 50%; display: flex;
+    align-items: center; justify-content: center; font-size: 15px;
+    flex-shrink: 0; margin-top: 2px;
+  }
+  .icon-pass  { background: #d1fae5; color: #065f46; }
+  .icon-warn  { background: #fef3c7; color: #92400e; }
+  .icon-fail  { background: #fee2e2; color: #991b1b; }
+  .check-body .check-label { font-size: 12px; font-weight: 700; color: #1f2328; }
+  .check-body .check-val   { font-size: 13px; font-weight: 700; margin: 2px 0; }
+  .check-body .check-note  { font-size: 11.5px; color: #57606a; }
+  .val-good { color: #10b981; }
+  .val-warn { color: #f59e0b; }
+  .val-bad  { color: #ef4444; }
+
+  /* ── Step cards ── */
+  .steps { display: flex; flex-direction: column; gap: 0; }
+
+  .step-card {
+    display: grid;
+    grid-template-columns: 56px 1fr;
+    background: #fff; border: 1px solid #e5e7eb;
+    border-bottom: none; overflow: hidden;
+  }
+  .step-card:first-child { border-radius: 10px 10px 0 0; }
+  .step-card:last-child  { border-bottom: 1px solid #e5e7eb; border-radius: 0 0 10px 10px; }
+
+  .step-num {
+    display: flex; align-items: flex-start; justify-content: center;
+    padding-top: 20px; font-size: 14px; font-weight: 800;
+    letter-spacing: .02em;
+  }
+
+  /* left accent bar colours by severity */
+  .sev-high   .step-num { background: #fee2e2; color: #991b1b; border-right: 3px solid #ef4444; }
+  .sev-medium .step-num { background: #fef3c7; color: #92400e; border-right: 3px solid #f59e0b; }
+  .sev-low    .step-num { background: #dbeafe; color: #1b5fc4; border-right: 3px solid #3b82d4; }
+  .sev-info   .step-num { background: #f0fdf4; color: #065f46; border-right: 3px solid #10b981; }
+
+  .step-body { padding: 16px 20px 18px; }
+
+  .step-header {
+    display: flex; align-items: center; gap: 10px;
+    margin-bottom: 8px; flex-wrap: wrap;
+  }
+  .step-title { font-size: 14px; font-weight: 700; color: #1f2328; }
+
+  .sev-badge {
+    padding: 2px 9px; border-radius: 20px;
+    font-size: 10.5px; font-weight: 700; text-transform: uppercase; letter-spacing: .06em;
+  }
+  .badge-high   { background: #fee2e2; color: #991b1b; }
+  .badge-medium { background: #fef3c7; color: #92400e; }
+  .badge-low    { background: #dbeafe; color: #1b5fc4; }
+  .badge-info   { background: #d1fae5; color: #065f46; }
+
+  .action-badge {
+    padding: 2px 9px; border-radius: 20px;
+    font-size: 10.5px; font-weight: 600; border: 1px solid #e5e7eb; color: #57606a;
+  }
+
+  .step-desc { font-size: 13px; color: #57606a; margin-bottom: 12px; }
+
+  /* Before / After comparison */
+  .ba-row {
+    display: grid; grid-template-columns: 1fr 36px 1fr;
+    gap: 0; align-items: stretch;
+  }
+  .ba-box {
+    padding: 10px 14px; border-radius: 8px; font-size: 12.5px;
+  }
+  .ba-before {
+    background: #fff5f5; border: 1px solid #fca5a5;
+  }
+  .ba-after {
+    background: #f0fdf4; border: 1px solid #86efac;
+  }
+  .ba-label {
+    font-size: 10px; font-weight: 700; text-transform: uppercase;
+    letter-spacing: .07em; margin-bottom: 4px;
+  }
+  .ba-before .ba-label { color: #dc2626; }
+  .ba-after  .ba-label { color: #16a34a; }
+  .ba-val { font-size: 12.5px; color: #1f2328; font-weight: 500; line-height: 1.5; }
+  .ba-arrow {
+    display: flex; align-items: center; justify-content: center;
+    font-size: 18px; color: #adb5bd;
+  }
+
+  /* removed records table */
+  .rec-table {
+    width: 100%; border-collapse: collapse;
+    font-size: 12px; margin-top: 10px;
+    border: 1px solid #e5e7eb; border-radius: 6px; overflow: hidden;
+  }
+  .rec-table th {
+    background: #f7f8fa; padding: 7px 12px;
+    font-weight: 600; text-align: left;
+    border-bottom: 1px solid #e5e7eb;
+  }
+  .rec-table td {
+    padding: 6px 12px; border-bottom: 1px solid #f0f0f0;
+    color: #57606a;
+  }
+  .rec-table tr:last-child td { border-bottom: none; }
+
+  /* ── Duplicate check cards ── */
+  .dup-grid {
+    display: grid; grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+    gap: 12px; margin-bottom: 32px;
+  }
+  .dup-card {
+    background: #fff; border: 1px solid #e5e7eb; border-radius: 10px;
+    padding: 14px 16px; display: flex; gap: 12px; align-items: flex-start;
+  }
+  .dup-icon {
+    width: 30px; height: 30px; border-radius: 50%; display: flex;
+    align-items: center; justify-content: center; font-size: 15px; flex-shrink: 0; margin-top: 2px;
+  }
+  .icon-pass { background: #d1fae5; color: #065f46; }
+  .dup-body .dup-label { font-size: 12px; font-weight: 700; color: #1f2328; }
+  .dup-body .dup-val   { font-size: 13px; font-weight: 700; margin: 2px 0; }
+  .dup-body .dup-note  { font-size: 11.5px; color: #57606a; }
+  .val-good { color: #10b981; }
+
+  /* ── Full dataset table ── */
+  .dataset-outer {
+    border: 1px solid #e5e7eb; border-radius: 10px;
+    overflow: hidden; background: #fff;
+  }
+  .dataset-scroll-x { overflow-x: auto; }
+  /* 7 rows fixed height, rest scrollable */
+  .dataset-scroll-y {
+    max-height: calc(7 * 40px + 44px);
+    overflow-y: auto;
+  }
+  .dataset-scroll-y::-webkit-scrollbar { width: 7px; }
+  .dataset-scroll-y::-webkit-scrollbar-track { background: #f7f8fa; }
+  .dataset-scroll-y::-webkit-scrollbar-thumb { background: #c8cdd5; border-radius: 4px; }
+
+  .ds-table { width: 100%; border-collapse: collapse; font-size: 12px; white-space: nowrap; }
+  .ds-table thead th {
+    position: sticky; top: 0; z-index: 2;
+    background: #1f2328; color: #fff;
+    padding: 10px 12px; text-align: left;
+    font-size: 11.5px; font-weight: 700;
+    border-right: 1px solid rgba(255,255,255,0.12);
+  }
+  .ds-table thead th:last-child { border-right: none; }
+  .ds-table tbody tr:nth-child(odd)  { background: #fff; }
+  .ds-table tbody tr:nth-child(even) { background: #f7f8fa; }
+  .ds-table tbody tr:hover { background: #eef4ff; }
+  .ds-table tbody td {
+    padding: 8px 12px; border-bottom: 1px solid #eaecef;
+    border-right: 1px solid #f0f0f0; vertical-align: middle;
+  }
+  .ds-table tbody td:last-child { border-right: none; }
+  /* Column type colours */
+  .tc-id   { color: #7c5cd8; font-weight: 600; }
+  .tc-num  { color: #1b5fc4; }
+  .tc-cat  { color: #0a7a56; font-weight: 500; }
+  .tc-flag { color: #57606a; text-align: center; }
+  .dataset-footer {
+    padding: 8px 14px; font-size: 11.5px; color: #57606a;
+    border-top: 1px solid #e5e7eb; background: #f7f8fa;
+  }
+
+  /* ── Footer ── */
+  .footer {
+    text-align: center; margin-top: 60px;
+    padding-top: 20px; border-top: 1px solid #e5e7eb;
+    font-size: 12px; color: #57606a;
+  }
+</style>
+</head>
+<body>
+
+<div class="header">
+  <div class="tag">Section 2</div>
+  <h1>Data Cleaning</h1>
+  <p>
+    Before any analysis, the raw dataset was inspected for quality issues across all 29 columns.
+    The diagnostic found <strong style="color:#fff">5 categories of issues</strong> and
+    <strong style="color:#fff">2 enhancement opportunities</strong>.
+    A total of <strong style="color:#fff">4 rows were removed</strong>, 24 missing values were imputed,
+    7 invalid labels were remapped, and 2 columns were dropped — resulting in a clean dataset of
+    <strong style="color:#fff">2,236 rows × 27 columns</strong>.
+  </p>
+</div>
+
+<div class="container">
+
+  <!-- ── Summary Pills ── -->
+  <div class="section-title"><span class="dot" style="background:#ef4444"></span> Cleaning Summary</div>
+  <div class="summary-strip">
+    <div class="s-pill">
+      <span class="sp-label">Rows</span>
+      <div class="sp-row">
+        <span class="sp-before">2,240</span>
+        <span class="sp-arrow">→</span>
+        <span class="sp-after">2,236</span>
+      </div>
+      <span class="sp-sub">4 rows removed</span>
+    </div>
+    <div class="s-pill">
+      <span class="sp-label">Columns</span>
+      <div class="sp-row">
+        <span class="sp-before">29</span>
+        <span class="sp-arrow">→</span>
+        <span class="sp-after">27</span>
+      </div>
+      <span class="sp-sub">2 constant cols dropped</span>
+    </div>
+    <div class="s-pill">
+      <span class="sp-label">Missing Values</span>
+      <div class="sp-row">
+        <span class="sp-before">24</span>
+        <span class="sp-arrow">→</span>
+        <span class="sp-after">0</span>
+      </div>
+      <span class="sp-sub">Income imputed with median</span>
+    </div>
+    <div class="s-pill">
+      <span class="sp-label">Invalid Labels</span>
+      <div class="sp-row">
+        <span class="sp-before">7</span>
+        <span class="sp-arrow">→</span>
+        <span class="sp-after">0</span>
+      </div>
+      <span class="sp-sub">Remapped in Marital_Status</span>
+    </div>
+    <div class="s-pill">
+      <span class="sp-label">New Columns Added</span>
+      <div class="sp-row">
+        <span class="sp-before" style="color:#3b82d4">0</span>
+        <span class="sp-arrow">→</span>
+        <span class="sp-after">2</span>
+      </div>
+      <span class="sp-sub">Age, TotalSpend</span>
+    </div>
+  </div>
+
+  <!-- ── Diagnostic Checks ── -->
+  <div class="section-title"><span class="dot" style="background:#f59e0b"></span> Diagnostic Checks</div>
+  <div class="checks-grid">
+
+    <div class="check-card">
+      <div class="check-icon icon-fail">✕</div>
+      <div class="check-body">
+        <div class="check-label">Missing Values</div>
+        <div class="check-val val-bad">24 found</div>
+        <div class="check-note">Only in Income column</div>
+      </div>
+    </div>
+
+    <div class="check-card">
+      <div class="check-icon icon-pass">✓</div>
+      <div class="check-body">
+        <div class="check-label">Duplicate Rows</div>
+        <div class="check-val val-good">None</div>
+        <div class="check-note">All 2,240 rows are unique</div>
+      </div>
+    </div>
+
+    <div class="check-card">
+      <div class="check-icon icon-pass">✓</div>
+      <div class="check-body">
+        <div class="check-label">Duplicate IDs</div>
+        <div class="check-val val-good">None</div>
+        <div class="check-note">Every customer ID is unique</div>
+      </div>
+    </div>
+
+    <div class="check-card">
+      <div class="check-icon icon-fail">✕</div>
+      <div class="check-body">
+        <div class="check-label">Age Outliers</div>
+        <div class="check-val val-bad">3 found</div>
+        <div class="check-note">Birth years 1893–1900 (age 124–131)</div>
+      </div>
+    </div>
+
+    <div class="check-card">
+      <div class="check-icon icon-fail">✕</div>
+      <div class="check-body">
+        <div class="check-label">Income Outlier</div>
+        <div class="check-val val-bad">1 found</div>
+        <div class="check-note">$666,666 — obvious data entry error</div>
+      </div>
+    </div>
+
+    <div class="check-card">
+      <div class="check-icon icon-warn">!</div>
+      <div class="check-body">
+        <div class="check-label">Invalid Categories</div>
+        <div class="check-val val-warn">7 found</div>
+        <div class="check-note">Marital: Alone / Absurd / YOLO</div>
+      </div>
+    </div>
+
+    <div class="check-card">
+      <div class="check-icon icon-pass">✓</div>
+      <div class="check-body">
+        <div class="check-label">Negative Values</div>
+        <div class="check-val val-good">None</div>
+        <div class="check-note">All spend &amp; purchase cols ≥ 0</div>
+      </div>
+    </div>
+
+    <div class="check-card">
+      <div class="check-icon icon-pass">✓</div>
+      <div class="check-body">
+        <div class="check-label">Date Format</div>
+        <div class="check-val val-good">Valid</div>
+        <div class="check-note">All dates parsed (Jul 2012 – Jun 2014)</div>
+      </div>
+    </div>
+
+    <div class="check-card">
+      <div class="check-icon icon-pass">✓</div>
+      <div class="check-body">
+        <div class="check-label">Binary Columns</div>
+        <div class="check-val val-good">Valid</div>
+        <div class="check-note">All flag cols contain only 0 or 1</div>
+      </div>
+    </div>
+
+    <div class="check-card">
+      <div class="check-icon icon-warn">!</div>
+      <div class="check-body">
+        <div class="check-label">Constant Columns</div>
+        <div class="check-val val-warn">2 found</div>
+        <div class="check-note">Z_CostContact=3, Z_Revenue=11 always</div>
+      </div>
+    </div>
+
+  </div>
+
+  <!-- ── Step-by-Step Cleaning ── -->
+  <div class="section-title"><span class="dot" style="background:#10b981"></span> Step-by-Step Cleaning Actions</div>
+
+  <div class="steps">
+
+    <!-- Step 1 -->
+    <div class="step-card sev-medium">
+      <div class="step-num">01</div>
+      <div class="step-body">
+        <div class="step-header">
+          <span class="step-title">Missing Values — Income</span>
+          <span class="sev-badge badge-medium">Medium</span>
+          <span class="action-badge">Imputed</span>
+        </div>
+        <div class="step-desc">
+          24 customers (1.07% of data) had no income recorded. Dropping these rows would lose real customers.
+          Median imputation was chosen over mean because the income distribution is right-skewed with an extreme outlier.
+        </div>
+        <div class="ba-row">
+          <div class="ba-box ba-before">
+            <div class="ba-label">Before</div>
+            <div class="ba-val">24 NULL values in Income column</div>
+          </div>
+          <div class="ba-arrow">→</div>
+          <div class="ba-box ba-after">
+            <div class="ba-label">After</div>
+            <div class="ba-val">0 NULL values — filled with median ($51,381.50)</div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Step 2 -->
+    <div class="step-card sev-high">
+      <div class="step-num">02</div>
+      <div class="step-body">
+        <div class="step-header">
+          <span class="step-title">Age Outliers — Impossible Birth Years</span>
+          <span class="sev-badge badge-high">High</span>
+          <span class="action-badge">Rows Removed</span>
+        </div>
+        <div class="step-desc">
+          3 customers had birth years between 1893–1900, implying ages of 124–131 years old.
+          These are impossible values — the world's oldest verified person ever was 122.
+          They are clearly data entry errors and cannot be corrected without the original source data.
+        </div>
+        <div class="ba-row">
+          <div class="ba-box ba-before">
+            <div class="ba-label">Before</div>
+            <div class="ba-val">2,240 rows — 3 records with age 124, 125, 131</div>
+          </div>
+          <div class="ba-arrow">→</div>
+          <div class="ba-box ba-after">
+            <div class="ba-label">After</div>
+            <div class="ba-val">2,237 rows — max age is now 84</div>
+          </div>
+        </div>
+        <table class="rec-table">
+          <thead><tr><th>Customer ID</th><th>Year_Birth</th><th>Calculated Age</th><th>Reason Removed</th></tr></thead>
+          <tbody>
+            <tr><td>11004</td><td>1893</td><td>131</td><td>Impossible age — data entry error</td></tr>
+            <tr><td>1150</td><td>1899</td><td>125</td><td>Impossible age — data entry error</td></tr>
+            <tr><td>7829</td><td>1900</td><td>124</td><td>Impossible age — data entry error</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+
+    <!-- Step 3 -->
+    <div class="step-card sev-high">
+      <div class="step-num">03</div>
+      <div class="step-body">
+        <div class="step-header">
+          <span class="step-title">Extreme Income Outlier</span>
+          <span class="sev-badge badge-high">High</span>
+          <span class="action-badge">Row Removed</span>
+        </div>
+        <div class="step-desc">
+          One customer had an income of $666,666. The next highest income in the dataset is ~$162,000.
+          Using IQR analysis (Q3 + 3×IQR = $168,179), this value is 4× above the extreme upper fence
+          and is almost certainly a data entry error (a repeated digit: 6-6-6-6-6-6).
+        </div>
+        <div class="ba-row">
+          <div class="ba-box ba-before">
+            <div class="ba-label">Before</div>
+            <div class="ba-val">Max income: $666,666 (1 record, ID: 9432)</div>
+          </div>
+          <div class="ba-arrow">→</div>
+          <div class="ba-box ba-after">
+            <div class="ba-label">After</div>
+            <div class="ba-val">Max income: $162,397 — distribution is now realistic</div>
+          </div>
+        </div>
+        <table class="rec-table">
+          <thead><tr><th>Customer ID</th><th>Income</th><th>IQR Upper Fence (3×)</th><th>Reason Removed</th></tr></thead>
+          <tbody>
+            <tr><td>9432</td><td>$666,666</td><td>$168,179</td><td>Extreme outlier — likely repeated digit entry error</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+
+    <!-- Step 4 -->
+    <div class="step-card sev-medium">
+      <div class="step-num">04</div>
+      <div class="step-body">
+        <div class="step-header">
+          <span class="step-title">Invalid Category Labels — Marital Status</span>
+          <span class="sev-badge badge-medium">Medium</span>
+          <span class="action-badge">Remapped</span>
+        </div>
+        <div class="step-desc">
+          7 customers had nonsensical marital status entries: "Alone", "Absurd", and "YOLO". These are not
+          valid categories and appear to be joke entries or form validation bypasses.
+          Since all three imply a single-person household, they were remapped to "Single".
+        </div>
+        <div class="ba-row">
+          <div class="ba-box ba-before">
+            <div class="ba-label">Before</div>
+            <div class="ba-val">8 unique values: Married, Together, Single, Divorced, Widow, <span style="color:#dc2626;font-weight:600">Alone (3), Absurd (2), YOLO (2)</span></div>
+          </div>
+          <div class="ba-arrow">→</div>
+          <div class="ba-box ba-after">
+            <div class="ba-label">After</div>
+            <div class="ba-val">5 clean values: Married, Together, Single, Divorced, Widow — all 7 remapped to Single</div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Step 5 -->
+    <div class="step-card sev-low">
+      <div class="step-num">05</div>
+      <div class="step-body">
+        <div class="step-header">
+          <span class="step-title">Constant Columns — Z_CostContact &amp; Z_Revenue</span>
+          <span class="sev-badge badge-low">Low</span>
+          <span class="action-badge">Columns Dropped</span>
+        </div>
+        <div class="step-desc">
+          Both Z_CostContact and Z_Revenue contain the same value across all 2,240 rows (3 and 11 respectively).
+          A column with zero variance contributes nothing to any analysis or model — it cannot differentiate customers.
+        </div>
+        <div class="ba-row">
+          <div class="ba-box ba-before">
+            <div class="ba-label">Before</div>
+            <div class="ba-val">29 columns — Z_CostContact always = 3, Z_Revenue always = 11</div>
+          </div>
+          <div class="ba-arrow">→</div>
+          <div class="ba-box ba-after">
+            <div class="ba-label">After</div>
+            <div class="ba-val">27 columns — both zero-variance columns removed</div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Step 6 -->
+    <div class="step-card sev-info">
+      <div class="step-num">06</div>
+      <div class="step-body">
+        <div class="step-header">
+          <span class="step-title">Feature Engineering — Age Column</span>
+          <span class="sev-badge badge-info">Enhancement</span>
+          <span class="action-badge">Column Added</span>
+        </div>
+        <div class="step-desc">
+          The dataset stores Year_Birth instead of Age. Age is a more direct and intuitive feature for segmentation
+          and analysis. It was derived from the birth year using reference year 2024.
+        </div>
+        <div class="ba-row">
+          <div class="ba-box ba-before">
+            <div class="ba-label">Before</div>
+            <div class="ba-val">Only Year_Birth available (range: 1940–1996)</div>
+          </div>
+          <div class="ba-arrow">→</div>
+          <div class="ba-box ba-after">
+            <div class="ba-label">After</div>
+            <div class="ba-val">New column Age = 2024 − Year_Birth (range: 28–84)</div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Step 7 -->
+    <div class="step-card sev-info">
+      <div class="step-num">07</div>
+      <div class="step-body">
+        <div class="step-header">
+          <span class="step-title">Feature Engineering — TotalSpend Column</span>
+          <span class="sev-badge badge-info">Enhancement</span>
+          <span class="action-badge">Column Added</span>
+        </div>
+        <div class="step-desc">
+          Spending is split across 6 product category columns. A single TotalSpend column enables overall spend
+          analysis, income-spend correlation, and customer segmentation without summing 6 columns every time.
+        </div>
+        <div class="ba-row">
+          <div class="ba-box ba-before">
+            <div class="ba-label">Before</div>
+            <div class="ba-val">6 separate columns: Wines, Fruits, Meat, Fish, Sweets, Gold — no combined total</div>
+          </div>
+          <div class="ba-arrow">→</div>
+          <div class="ba-box ba-after">
+            <div class="ba-label">After</div>
+            <div class="ba-val">New column TotalSpend = sum of all 6 Mnt* columns (range: $5–$2,525)</div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+  </div><!-- /steps -->
+
+  <!-- ── Duplicate Check ── -->
+  <div class="section-title" style="margin-top:48px"><span class="dot" style="background:#3b82d4"></span> Duplicate Row Check</div>
+  <div class="dup-grid">
+    <div class="dup-card">
+      <div class="dup-icon icon-pass">✓</div>
+      <div class="dup-body">
+        <div class="dup-label">Exact Duplicate Rows</div>
+        <div class="dup-val val-good">0 found</div>
+        <div class="dup-note">Every row is fully unique across all 29 columns</div>
+      </div>
+    </div>
+    <div class="dup-card">
+      <div class="dup-icon icon-pass">✓</div>
+      <div class="dup-body">
+        <div class="dup-label">Duplicate Customer IDs</div>
+        <div class="dup-val val-good">0 found</div>
+        <div class="dup-note">Each ID appears exactly once — no repeated customers</div>
+      </div>
+    </div>
+    <div class="dup-card">
+      <div class="dup-icon icon-pass">✓</div>
+      <div class="dup-body">
+        <div class="dup-label">Duplicate Verdict</div>
+        <div class="dup-val val-good">Clean</div>
+        <div class="dup-note">No deduplication required — dataset is free of duplicates</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ── Full Clean Dataset Table ── -->
+  <div class="section-title"><span class="dot" style="background:#10b981"></span> Clean Dataset — All 2,236 Rows</div>
+  <p style="font-size:13px;color:#57606a;margin-bottom:14px;">
+    Table shows the fully cleaned dataset. 7 rows are visible at a time — scroll vertically to browse all 2,236 rows, horizontally for all columns.
+    <span style="display:inline-flex;gap:14px;margin-left:12px;font-size:12px;">
+      <span style="color:#7c5cd8;font-weight:600;">&#9632; ID</span>
+      <span style="color:#1b5fc4;font-weight:600;">&#9632; Numerical</span>
+      <span style="color:#0a7a56;font-weight:600;">&#9632; Categorical</span>
+    </span>
+  </p>
+
+  <div class="dataset-outer">
+    <div class="dataset-scroll-x">
+      <div class="dataset-scroll-y">
+        <table class="ds-table" id="dsTable">
+          <thead id="dsHead"></thead>
+          <tbody id="dsBody"></tbody>
+        </table>
+      </div>
+    </div>
+    <div class="dataset-footer" id="dsFoot"></div>
+  </div>
+
+</div><!-- /container -->
+
+<div class="footer">Made with IBM Bob</div>
+
+<script src="_embedded_data.js"></script>
+<script>
+// ── Column metadata ───────────────────────────────────────────────────
+const COL_TYPES = {
+  ID:"id", Age:"num", Year_Birth:"num", Education:"cat", Marital_Status:"cat",
+  Income:"num", Kidhome:"num", Teenhome:"num", Dt_Customer:"cat", Recency:"num",
+  TotalSpend:"num", MntWines:"num", MntFruits:"num", MntMeatProducts:"num",
+  MntFishProducts:"num", MntSweetProducts:"num", MntGoldProds:"num",
+  NumDealsPurchases:"num", NumWebPurchases:"num", NumCatalogPurchases:"num",
+  NumStorePurchases:"num", NumWebVisitsMonth:"num",
+  AcceptedCmp1:"flag", AcceptedCmp2:"flag", AcceptedCmp3:"flag",
+  AcceptedCmp4:"flag", AcceptedCmp5:"flag", Complain:"flag", Response:"flag"
+};
+const TC = { id:"tc-id", num:"tc-num", cat:"tc-cat", flag:"tc-flag" };
+
+(function() {
+  const data = CLEAN_DATA;
+  const cols = data.columns;
+  const rows = data.rows;
+
+  // Header
+  const thead = document.getElementById("dsHead");
+  const htr = document.createElement("tr");
+  cols.forEach(c => {
+    const th = document.createElement("th");
+    th.textContent = c;
+    htr.appendChild(th);
+  });
+  thead.appendChild(htr);
+
+  // Body — build fragment for performance
+  const tbody = document.getElementById("dsBody");
+  const frag = document.createDocumentFragment();
+  rows.forEach(row => {
+    const tr = document.createElement("tr");
+    cols.forEach(c => {
+      const td = document.createElement("td");
+      const val = row[c];
+      td.textContent = (val === null || val === undefined) ? "—" : val;
+      td.className = TC[COL_TYPES[c] || "num"];
+      tr.appendChild(td);
+    });
+    frag.appendChild(tr);
+  });
+  tbody.appendChild(frag);
+
+  document.getElementById("dsFoot").textContent =
+    "Showing all " + rows.length.toLocaleString() + " rows \xD7 " + cols.length + " columns  |  Scroll down for more rows, scroll right for all columns";
+})();
+</script>
+
+</body>
+</html>

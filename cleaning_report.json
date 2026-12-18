@@ -1,0 +1,117 @@
+{
+  "original_rows": 2240,
+  "original_cols": 29,
+  "clean_rows": 2236,
+  "clean_cols": 29,
+  "rows_removed": 4,
+  "cols_removed": 0,
+  "steps": [
+    {
+      "step": 1,
+      "issue": "Missing Values",
+      "column": "Income",
+      "description": "24 customers had no income recorded.",
+      "action": "Filled with column median ($51,381.50)",
+      "before": "24 missing values",
+      "after": "0 missing values",
+      "rows_affected": 24,
+      "rows_removed": 0,
+      "severity": "medium"
+    },
+    {
+      "step": 2,
+      "issue": "Age Outliers",
+      "column": "Year_Birth / Age",
+      "description": "3 customers had impossible birth years (1893, 1899, 1900) resulting in ages of 124\u2013131.",
+      "action": "Removed rows where Age > 100",
+      "before": "2240 rows, ages up to 87 (after re-calc: 3 records with age 124\u2013131)",
+      "after": "2237 rows, max age 84",
+      "rows_affected": 3,
+      "rows_removed": 3,
+      "severity": "high",
+      "removed_records": [
+        {
+          "ID": 7829,
+          "Year_Birth": 1900,
+          "Age": 124
+        },
+        {
+          "ID": 11004,
+          "Year_Birth": 1893,
+          "Age": 131
+        },
+        {
+          "ID": 1150,
+          "Year_Birth": 1899,
+          "Age": 125
+        }
+      ]
+    },
+    {
+      "step": 3,
+      "issue": "Extreme Income Outlier",
+      "column": "Income",
+      "description": "1 customer had income of $666,666 \u2014 clearly a data entry error (next highest is ~$162K).",
+      "action": "Removed row with Income > $600,000",
+      "before": "Max income: $666,666 (2237 rows)",
+      "after": "Max income: $162,397 (2236 rows)",
+      "rows_affected": 1,
+      "rows_removed": 1,
+      "severity": "high",
+      "removed_records": [
+        {
+          "ID": 9432,
+          "Income": 666666.0
+        }
+      ]
+    },
+    {
+      "step": 4,
+      "issue": "Invalid Category Labels",
+      "column": "Marital_Status",
+      "description": "7 customers had nonsensical marital status entries: 'Alone' (3), 'Absurd' (2), 'YOLO' (2).",
+      "action": "Remapped Alone / Absurd / YOLO \u2192 Single",
+      "before": "Values: Alone=3, Absurd=2, YOLO=2",
+      "after": "All 7 remapped to 'Single'. Unique values now: ['Divorced', 'Married', 'Single', 'Together', 'Widow']",
+      "rows_affected": 7,
+      "rows_removed": 0,
+      "severity": "medium"
+    },
+    {
+      "step": 5,
+      "issue": "Constant / Useless Columns",
+      "column": "Z_CostContact, Z_Revenue",
+      "description": "Both columns contain the same value for every single row (Z_CostContact=3, Z_Revenue=11). They carry zero analytical value.",
+      "action": "Dropped both columns",
+      "before": "30 columns",
+      "after": "28 columns",
+      "rows_affected": 0,
+      "rows_removed": 0,
+      "severity": "low"
+    },
+    {
+      "step": 6,
+      "issue": "No Direct Age Column",
+      "column": "Year_Birth \u2192 Age",
+      "description": "The dataset stores birth year, not age. Age is a more intuitive feature for analysis.",
+      "action": "Created Age = 2024 \u2212 Year_Birth",
+      "before": "Only Year_Birth available",
+      "after": "New column 'Age' added (range 28\u201384)",
+      "rows_affected": 2236,
+      "rows_removed": 0,
+      "severity": "info"
+    },
+    {
+      "step": 7,
+      "issue": "No Aggregated Spend Column",
+      "column": "6 Mnt* cols \u2192 TotalSpend",
+      "description": "Spending is split across 6 product columns. A single TotalSpend column enables overall spend analysis.",
+      "action": "Created TotalSpend = sum of all 6 Mnt* columns",
+      "before": "6 separate spend columns, no total",
+      "after": "New column 'TotalSpend' added (range $5\u2013$2525)",
+      "rows_affected": 2236,
+      "rows_removed": 0,
+      "severity": "info"
+    }
+  ]
+}

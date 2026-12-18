@@ -1,0 +1,242 @@
+{
+  "top_pairs": [
+    {
+      "col1": "TotalSpend",
+      "col2": "MntWines",
+      "r": 0.892,
+      "direction": "positive",
+      "strength": "Strong"
+    },
+    {
+      "col1": "TotalSpend",
+      "col2": "MntMeatProducts",
+      "r": 0.843,
+      "direction": "positive",
+      "strength": "Strong"
+    },
+    {
+      "col1": "Income",
+      "col2": "TotalSpend",
+      "r": 0.789,
+      "direction": "positive",
+      "strength": "Strong"
+    },
+    {
+      "col1": "TotalSpend",
+      "col2": "NumCatalogPurchases",
+      "r": 0.778,
+      "direction": "positive",
+      "strength": "Strong"
+    },
+    {
+      "col1": "MntMeatProducts",
+      "col2": "NumCatalogPurchases",
+      "r": 0.723,
+      "direction": "positive",
+      "strength": "Strong"
+    },
+    {
+      "col1": "Income",
+      "col2": "NumCatalogPurchases",
+      "r": 0.694,
+      "direction": "positive",
+      "strength": "Strong"
+    },
+    {
+      "col1": "Income",
+      "col2": "MntWines",
+      "r": 0.686,
+      "direction": "positive",
+      "strength": "Strong"
+    },
+    {
+      "col1": "Income",
+      "col2": "MntMeatProducts",
+      "r": 0.684,
+      "direction": "positive",
+      "strength": "Strong"
+    },
+    {
+      "col1": "TotalSpend",
+      "col2": "NumStorePurchases",
+      "r": 0.675,
+      "direction": "positive",
+      "strength": "Strong"
+    },
+    {
+      "col1": "Income",
+      "col2": "NumWebVisitsMonth",
+      "r": -0.646,
+      "direction": "negative",
+      "strength": "Strong"
+    },
+    {
+      "col1": "TotalSpend",
+      "col2": "MntFishProducts",
+      "r": 0.642,
+      "direction": "positive",
+      "strength": "Strong"
+    },
+    {
+      "col1": "MntWines",
+      "col2": "NumStorePurchases",
+      "r": 0.642,
+      "direction": "positive",
+      "strength": "Strong"
+    },
+    {
+      "col1": "MntWines",
+      "col2": "NumCatalogPurchases",
+      "r": 0.635,
+      "direction": "positive",
+      "strength": "Strong"
+    },
+    {
+      "col1": "Income",
+      "col2": "NumStorePurchases",
+      "r": 0.628,
+      "direction": "positive",
+      "strength": "Strong"
+    },
+    {
+      "col1": "TotalSpend",
+      "col2": "MntFruits",
+      "r": 0.613,
+      "direction": "positive",
+      "strength": "Strong"
+    },
+    {
+      "col1": "TotalSpend",
+      "col2": "MntSweetProducts",
+      "r": 0.603,
+      "direction": "positive",
+      "strength": "Strong"
+    },
+    {
+      "col1": "MntFruits",
+      "col2": "MntFishProducts",
+      "r": 0.594,
+      "direction": "positive",
+      "strength": "Moderate"
+    },
+    {
+      "col1": "MntFishProducts",
+      "col2": "MntSweetProducts",
+      "r": 0.579,
+      "direction": "positive",
+      "strength": "Moderate"
+    },
+    {
+      "col1": "MntMeatProducts",
+      "col2": "MntFishProducts",
+      "r": 0.568,
+      "direction": "positive",
+      "strength": "Moderate"
+    },
+    {
+      "col1": "MntFruits",
+      "col2": "MntSweetProducts",
+      "r": 0.567,
+      "direction": "positive",
+      "strength": "Moderate"
+    },
+    {
+      "col1": "MntWines",
+      "col2": "MntMeatProducts",
+      "r": 0.562,
+      "direction": "positive",
+      "strength": "Moderate"
+    },
+    {
+      "col1": "TotalSpend",
+      "col2": "Kidhome",
+      "r": -0.557,
+      "direction": "negative",
+      "strength": "Moderate"
+    },
+    {
+      "col1": "MntWines",
+      "col2": "NumWebPurchases",
+      "r": 0.542,
+      "direction": "positive",
+      "strength": "Moderate"
+    },
+    {
+      "col1": "MntFruits",
+      "col2": "MntMeatProducts",
+      "r": 0.542,
+      "direction": "positive",
+      "strength": "Moderate"
+    },
+    {
+      "col1": "MntMeatProducts",
+      "col2": "NumWebVisitsMonth",
+      "r": -0.539,
+      "direction": "negative",
+      "strength": "Moderate"
+    },
+    {
+      "col1": "MntFishProducts",
+      "col2": "NumCatalogPurchases",
+      "r": 0.534,
+      "direction": "positive",
+      "strength": "Moderate"
+    },
+    {
+      "col1": "MntMeatProducts",
+      "col2": "MntSweetProducts",
+      "r": 0.523,
+      "direction": "positive",
+      "strength": "Moderate"
+    },
+    {
+      "col1": "TotalSpend",
+      "col2": "MntGoldProds",
+      "r": 0.523,
+      "direction": "positive",
+      "strength": "Moderate"
+    },
+    {
+      "col1": "NumCatalogPurchases",
+      "col2": "NumWebVisitsMonth",
+      "r": -0.52,
+      "direction": "negative",
+      "strength": "Moderate"
+    },
+    {
+      "col1": "TotalSpend",
+      "col2": "NumWebPurchases",
+      "r": 0.52,
+      "direction": "positive",
+      "strength": "Moderate"
+    }
+  ],
+  "totalspend_top": {
+    "MntWines": 0.892,
+    "MntMeatProducts": 0.843,
+    "Income": 0.789,
+    "NumCatalogPurchases": 0.778,
+    "NumStorePurchases": 0.675,
+    "MntFishProducts": 0.642,
+    "MntFruits": 0.613,
+    "MntSweetProducts": 0.603,
+    "Kidhome": -0.557,
+    "MntGoldProds": 0.523,
+    "NumWebPurchases": 0.52,
+    "NumWebVisitsMonth": -0.5
+  },
+  "income_top": {
+    "TotalSpend": 0.789,
+    "NumCatalogPurchases": 0.694,
+    "MntWines": 0.686,
+    "MntMeatProducts": 0.684,
+    "NumWebVisitsMonth": -0.646,
+    "NumStorePurchases": 0.628,
+    "MntFishProducts": 0.518,
+    "MntSweetProducts": 0.518,
+    "Kidhome": -0.51,
+    "MntFruits": 0.505,
+    "NumWebPurchases": 0.451,
+    "AcceptedCmp5": 0.394
+  }
+}

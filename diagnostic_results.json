@@ -1,0 +1,108 @@
+{
+  "shape": {
+    "rows": 2240,
+    "cols": 29
+  },
+  "missing": {
+    "Income": 24
+  },
+  "duplicates": {
+    "full_row_duplicates": 0,
+    "duplicate_IDs": 0,
+    "duplicate_ID_values": []
+  },
+  "age_outliers": {
+    "count": 3,
+    "records": [
+      {
+        "ID": 7829,
+        "Year_Birth": 1900,
+        "Age": 124
+      },
+      {
+        "ID": 11004,
+        "Year_Birth": 1893,
+        "Age": 131
+      },
+      {
+        "ID": 1150,
+        "Year_Birth": 1899,
+        "Age": 125
+      }
+    ]
+  },
+  "income_outliers": {
+    "Q1": 35303.0,
+    "Q3": 68522.0,
+    "IQR": 33219.0,
+    "upper_fence_3x": 168179.0,
+    "count": 1,
+    "records": [
+      {
+        "ID": 9432,
+        "Income": 666666.0
+      }
+    ]
+  },
+  "marital_noise": {
+    "all_values": {
+      "Married": 864,
+      "Together": 580,
+      "Single": 480,
+      "Divorced": 232,
+      "Widow": 77,
+      "Alone": 3,
+      "Absurd": 2,
+      "YOLO": 2
+    },
+    "noise_values": {
+      "Alone": 3,
+      "Absurd": 2,
+      "YOLO": 2
+    },
+    "noise_count": 7
+  },
+  "education_values": {
+    "Graduation": 1127,
+    "PhD": 486,
+    "Master": 370,
+    "2n Cycle": 203,
+    "Basic": 54
+  },
+  "negative_values": "none found",
+  "constant_cols": {
+    "Z_CostContact": [
+      3
+    ],
+    "Z_Revenue": [
+      11
+    ]
+  },
+  "bad_binary_values": "none found",
+  "date_check": {
+    "bad_dates": 0,
+    "sample_values": [
+      "04-09-2012",
+      "08-03-2014",
+      "21-08-2013",
+      "10-02-2014",
+      "19-01-2014"
+    ],
+    "min_date": "2012-07-30",
+    "max_date": "2014-06-29"
+  },
+  "recency_range": {
+    "min": 0,
+    "max": 99
+  },
+  "summary": {
+    "issues_found": [
+      "Missing Income: 24 rows",
+      "Age outliers (born before 1924): 3 rows",
+      "Income extreme outliers (>3xIQR): 1 rows",
+      "Marital Status noise values (Alone/Absurd/YOLO): 7 rows",
+      "Duplicate full rows: 0",
+      "Duplicate IDs: 0"
+    ]
+  }
+}

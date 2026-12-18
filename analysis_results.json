@@ -1,0 +1,120 @@
+{
+  "raw_rows": 2240,
+  "raw_cols": 29,
+  "clean_rows": 2237,
+  "clean_cols": 34,
+  "missing_income_filled": 24,
+  "describe": {
+    "Age": {
+      "count": 2237.0,
+      "mean": 55.1,
+      "std": 11.7,
+      "min": 28.0,
+      "25%": 47.0,
+      "50%": 54.0,
+      "75%": 65.0,
+      "max": 84.0
+    },
+    "Income": {
+      "count": 2237.0,
+      "mean": 52227.41,
+      "std": 25043.27,
+      "min": 1730.0,
+      "25%": 35523.0,
+      "50%": 51381.5,
+      "75%": 68281.0,
+      "max": 666666.0
+    },
+    "TotalSpend": {
+      "count": 2237.0,
+      "mean": 605.74,
+      "std": 601.84,
+      "min": 5.0,
+      "25%": 69.0,
+      "50%": 396.0,
+      "75%": 1045.0,
+      "max": 2525.0
+    },
+    "TotalPurchases": {
+      "count": 2237.0,
+      "mean": 14.87,
+      "std": 7.68,
+      "min": 0.0,
+      "25%": 8.0,
+      "50%": 15.0,
+      "75%": 21.0,
+      "max": 44.0
+    },
+    "Recency": {
+      "count": 2237.0,
+      "mean": 49.1,
+      "std": 28.96,
+      "min": 0.0,
+      "25%": 24.0,
+      "50%": 49.0,
+      "75%": 74.0,
+      "max": 99.0
+    },
+    "Tenure_Days": {
+      "count": 2237.0,
+      "mean": 353.79,
+      "std": 202.14,
+      "min": 0.0,
+      "25%": 181.0,
+      "50%": 356.0,
+      "75%": 529.0,
+      "max": 699.0
+    }
+  },
+  "avg_income": 52227.41,
+  "median_income": 51381.5,
+  "avg_spend": 605.74,
+  "median_spend": 396.0,
+  "avg_age": 55.1,
+  "campaign_accept_rate": 27.18,
+  "spend_by_category": {
+    "MntWines": 304.0,
+    "MntFruits": 26.27,
+    "MntMeatProducts": 166.92,
+    "MntFishProducts": 37.52,
+    "MntSweetProducts": 27.07,
+    "MntGoldProds": 43.97
+  },
+  "education_dist": {
+    "Graduation": 1127,
+    "PhD": 485,
+    "Master": 370,
+    "2n Cycle": 201,
+    "Basic": 54
+  },
+  "marital_dist": {
+    "Married": 864,
+    "Together": 579,
+    "Single": 479,
+    "Divorced": 231,
+    "Widow": 77,
+    "Alone": 3,
+    "Absurd": 2,
+    "YOLO": 2
+  },
+  "campaign_rates": {
+    "AcceptedCmp1": 6.44,
+    "AcceptedCmp2": 1.34,
+    "AcceptedCmp3": 7.29,
+    "AcceptedCmp4": 7.47,
+    "AcceptedCmp5": 7.24,
+    "Response": 14.93
+  },
+  "channel_share": {
+    "Deals": 5205,
+    "Web": 9143,
+    "Catalog": 5956,
+    "Store": 12962
+  },
+  "income_quartile_spend": {
+    "Q1 Low": 81.93,
+    "Q2": 243.63,
+    "Q3": 752.96,
+    "Q4 High": 1356.33
+  }
+}

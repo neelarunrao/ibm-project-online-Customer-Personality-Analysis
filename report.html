@@ -1,0 +1,330 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Marketing Campaign – Data Analysis Report</title>
+<style>
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    font-family: -apple-system, "Segoe UI", system-ui, sans-serif;
+    font-size: 14px; line-height: 1.6;
+    background: #f7f8fa; color: #1f2328;
+  }
+  .header {
+    background: #1f2328; color: #fff;
+    padding: 36px 40px 28px;
+  }
+  .header h1 { font-size: 24px; font-weight: 700; margin-bottom: 6px; }
+  .header p  { color: #adb5bd; font-size: 13px; }
+
+  .container { max-width: 980px; margin: 0 auto; padding: 32px 24px 60px; }
+
+  /* ── KPI Cards ── */
+  .kpi-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(170px, 1fr));
+    gap: 16px; margin-bottom: 36px;
+  }
+  .kpi {
+    background: #fff; border: 1px solid #e5e7eb;
+    border-radius: 10px; padding: 20px 18px;
+  }
+  .kpi .label { font-size: 11px; text-transform: uppercase;
+                letter-spacing: .06em; color: #57606a; margin-bottom: 6px; }
+  .kpi .value { font-size: 26px; font-weight: 700; color: #3b82d4; }
+  .kpi .sub   { font-size: 11px; color: #57606a; margin-top: 4px; }
+
+  /* ── Section headers ── */
+  .section-title {
+    font-size: 17px; font-weight: 700;
+    color: #1f2328; margin: 40px 0 16px;
+    padding-bottom: 8px; border-bottom: 2px solid #e5e7eb;
+  }
+
+  /* ── Data quality banner ── */
+  .dq-banner {
+    background: #fff; border: 1px solid #e5e7eb; border-left: 4px solid #10b981;
+    border-radius: 8px; padding: 14px 18px; margin-bottom: 36px;
+    font-size: 13px; color: #1f2328;
+  }
+  .dq-banner strong { color: #10b981; }
+
+  /* ── Stats table ── */
+  .table-wrap { overflow-x: auto; margin-bottom: 10px; }
+  table { width: 100%; border-collapse: collapse; font-size: 13px; }
+  thead th {
+    background: #1f2328; color: #fff;
+    padding: 10px 14px; text-align: left; font-weight: 600;
+  }
+  tbody tr:nth-child(odd)  { background: #fff; }
+  tbody tr:nth-child(even) { background: #f7f8fa; }
+  tbody td { padding: 9px 14px; border-bottom: 1px solid #e5e7eb; }
+
+  /* ── Charts grid ── */
+  .charts-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(440px, 1fr));
+    gap: 20px;
+  }
+  .chart-card {
+    background: #fff; border: 1px solid #e5e7eb;
+    border-radius: 10px; padding: 16px;
+    text-align: center;
+  }
+  .chart-card h3 { font-size: 13px; font-weight: 600;
+                   color: #57606a; margin-bottom: 10px; }
+  .chart-card img { width: 100%; max-width: 100%; border-radius: 6px; }
+
+  /* ── Insight boxes ── */
+  .insights-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+    gap: 16px; margin-top: 10px;
+  }
+  .insight {
+    background: #fff; border: 1px solid #e5e7eb; border-radius: 10px;
+    padding: 18px; font-size: 13px;
+  }
+  .insight .icon { font-size: 20px; margin-bottom: 8px; }
+  .insight h4 { font-size: 13px; font-weight: 700; margin-bottom: 6px; color: #3b82d4; }
+  .insight p  { color: #57606a; }
+
+  /* ── Footer ── */
+  .footer {
+    text-align: center; margin-top: 60px;
+    padding-top: 20px; border-top: 1px solid #e5e7eb;
+    font-size: 12px; color: #57606a;
+  }
+</style>
+</head>
+<body>
+
+<div class="header">
+  <h1>Marketing Campaign &mdash; Data Analysis Report</h1>
+  <p>Dataset: marketing_campaign.csv &nbsp;|&nbsp; Analysis run by Python (pandas, matplotlib, numpy) &nbsp;|&nbsp; 2,237 customers</p>
+</div>
+
+<div class="container">
+
+  <!-- ── DATA QUALITY ─────────────────────────────────────── -->
+  <div class="dq-banner">
+    <strong>Data Cleaning Summary &mdash;</strong>
+    Raw dataset: <strong>2,240 rows × 29 columns</strong>.
+    After cleaning: <strong>2,237 rows</strong> (3 age outliers removed, age &gt; 100).
+    <strong>24 missing Income values</strong> imputed with the median ($51,381.50).
+    5 engineered columns added: Age, TotalSpend, TotalPurchases, Tenure_Days, AnyAccepted.
+  </div>
+
+  <!-- ── KPI CARDS ─────────────────────────────────────────── -->
+  <div class="section-title">Key Performance Indicators</div>
+  <div class="kpi-grid">
+    <div class="kpi">
+      <div class="label">Total Customers</div>
+      <div class="value">2,237</div>
+      <div class="sub">after cleaning</div>
+    </div>
+    <div class="kpi">
+      <div class="label">Avg Annual Income</div>
+      <div class="value">$52,227</div>
+      <div class="sub">Median: $51,382</div>
+    </div>
+    <div class="kpi">
+      <div class="label">Avg Total Spend</div>
+      <div class="value">$606</div>
+      <div class="sub">Median: $396</div>
+    </div>
+    <div class="kpi">
+      <div class="label">Avg Customer Age</div>
+      <div class="value">55</div>
+      <div class="sub">Range: 28 &ndash; 84</div>
+    </div>
+    <div class="kpi">
+      <div class="label">Campaign Accept Rate</div>
+      <div class="value">27.2%</div>
+      <div class="sub">any campaign accepted</div>
+    </div>
+    <div class="kpi">
+      <div class="label">Avg Recency</div>
+      <div class="value">49 days</div>
+      <div class="sub">since last purchase</div>
+    </div>
+  </div>
+
+  <!-- ── DESCRIPTIVE STATISTICS ───────────────────────────── -->
+  <div class="section-title">Descriptive Statistics</div>
+  <div class="table-wrap">
+    <table>
+      <thead>
+        <tr>
+          <th>Metric</th>
+          <th>Age</th>
+          <th>Income ($)</th>
+          <th>Total Spend ($)</th>
+          <th>Total Purchases</th>
+          <th>Recency (days)</th>
+          <th>Tenure (days)</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr><td>Count</td><td>2,237</td><td>2,237</td><td>2,237</td><td>2,237</td><td>2,237</td><td>2,237</td></tr>
+        <tr><td>Mean</td><td>55.10</td><td>52,227.41</td><td>605.74</td><td>14.87</td><td>49.10</td><td>353.79</td></tr>
+        <tr><td>Std Dev</td><td>11.70</td><td>25,043.27</td><td>601.84</td><td>7.68</td><td>28.96</td><td>202.14</td></tr>
+        <tr><td>Min</td><td>28.00</td><td>1,730.00</td><td>5.00</td><td>0.00</td><td>0.00</td><td>0.00</td></tr>
+        <tr><td>25th Pct</td><td>47.00</td><td>35,523.00</td><td>69.00</td><td>8.00</td><td>24.00</td><td>181.00</td></tr>
+        <tr><td>Median (50%)</td><td>54.00</td><td>51,381.50</td><td>396.00</td><td>15.00</td><td>49.00</td><td>356.00</td></tr>
+        <tr><td>75th Pct</td><td>65.00</td><td>68,281.00</td><td>1,045.00</td><td>21.00</td><td>74.00</td><td>529.00</td></tr>
+        <tr><td>Max</td><td>84.00</td><td>666,666.00</td><td>2,525.00</td><td>44.00</td><td>99.00</td><td>699.00</td></tr>
+      </tbody>
+    </table>
+  </div>
+
+  <!-- ── CAMPAIGN ACCEPTANCE TABLE ────────────────────────── -->
+  <div class="section-title">Campaign Acceptance Rates</div>
+  <div class="table-wrap">
+    <table>
+      <thead>
+        <tr>
+          <th>Campaign</th>
+          <th>Acceptance Rate</th>
+          <th>Customers Accepted</th>
+          <th>Assessment</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr><td>Campaign 1</td><td>6.44%</td><td>~144</td><td>Moderate</td></tr>
+        <tr><td>Campaign 2</td><td>1.34%</td><td>~30</td><td>Lowest — needs review</td></tr>
+        <tr><td>Campaign 3</td><td>7.29%</td><td>~163</td><td>Good</td></tr>
+        <tr><td>Campaign 4</td><td>7.47%</td><td>~167</td><td>Best (tied)</td></tr>
+        <tr><td>Campaign 5</td><td>7.24%</td><td>~162</td><td>Good</td></tr>
+        <tr><td>Final Response</td><td>14.93%</td><td>~334</td><td>Highest — most effective</td></tr>
+      </tbody>
+    </table>
+  </div>
+
+  <!-- ── PURCHASE CHANNELS TABLE ──────────────────────────── -->
+  <div class="section-title">Purchase Channel Summary</div>
+  <div class="table-wrap">
+    <table>
+      <thead>
+        <tr><th>Channel</th><th>Total Purchases</th><th>Share</th></tr>
+      </thead>
+      <tbody>
+        <tr><td>Store</td><td>12,962</td><td>39.4%</td></tr>
+        <tr><td>Web</td><td>9,143</td><td>27.8%</td></tr>
+        <tr><td>Catalog</td><td>5,956</td><td>18.1%</td></tr>
+        <tr><td>Deals</td><td>5,205</td><td>15.8%</td></tr>
+      </tbody>
+    </table>
+  </div>
+
+  <!-- ── CHARTS ────────────────────────────────────────────── -->
+  <div class="section-title">Charts (Generated by Python / Matplotlib)</div>
+  <div class="charts-grid">
+
+    <div class="chart-card">
+      <h3>Age Distribution</h3>
+      <img src="charts/age_distribution.png" alt="Age Distribution">
+    </div>
+
+    <div class="chart-card">
+      <h3>Income Distribution</h3>
+      <img src="charts/income_distribution.png" alt="Income Distribution">
+    </div>
+
+    <div class="chart-card">
+      <h3>Avg Spend by Product Category</h3>
+      <img src="charts/spend_by_category.png" alt="Spend by Category">
+    </div>
+
+    <div class="chart-card">
+      <h3>Education Level Distribution</h3>
+      <img src="charts/education_distribution.png" alt="Education Distribution">
+    </div>
+
+    <div class="chart-card">
+      <h3>Marital Status</h3>
+      <img src="charts/marital_status.png" alt="Marital Status">
+    </div>
+
+    <div class="chart-card">
+      <h3>Purchase Channels</h3>
+      <img src="charts/purchase_channels.png" alt="Purchase Channels">
+    </div>
+
+    <div class="chart-card">
+      <h3>Campaign Acceptance Rates</h3>
+      <img src="charts/campaign_acceptance.png" alt="Campaign Acceptance">
+    </div>
+
+    <div class="chart-card">
+      <h3>Total Spend vs Annual Income</h3>
+      <img src="charts/spend_vs_income.png" alt="Spend vs Income">
+    </div>
+
+    <div class="chart-card">
+      <h3>Avg Spend by Income Quartile</h3>
+      <img src="charts/spend_by_income_quartile.png" alt="Spend by Income Quartile">
+    </div>
+
+    <div class="chart-card">
+      <h3>Customer Recency Distribution</h3>
+      <img src="charts/recency_distribution.png" alt="Recency Distribution">
+    </div>
+
+  </div>
+
+  <!-- ── KEY INSIGHTS ──────────────────────────────────────── -->
+  <div class="section-title">Key Business Insights</div>
+  <div class="insights-grid">
+
+    <div class="insight">
+      <h4>Wines Dominate Spending</h4>
+      <p>Wines account for the largest average spend at <strong>$304 per customer</strong> — 50% of total average spend. Meat products come second at $167. Fruits and sweets have minimal contribution (~$26–27).</p>
+    </div>
+
+    <div class="insight">
+      <h4>Store is the #1 Channel</h4>
+      <p>In-store purchases lead at <strong>39.4%</strong> of all purchases (12,962 total). Web is second at 27.8%. Deals and Catalog are used less frequently.</p>
+    </div>
+
+    <div class="insight">
+      <h4>Income Strongly Drives Spend</h4>
+      <p>Top-quartile income customers (Q4) spend an average of <strong>$1,356</strong> vs. only <strong>$82</strong> for the bottom quartile — a <strong>16.5× difference</strong>. Scatter plot confirms positive correlation.</p>
+    </div>
+
+    <div class="insight">
+      <h4>Campaign 2 Underperforms</h4>
+      <p>Campaign 2 had the lowest acceptance rate at <strong>1.34%</strong> — nearly 5× lower than any other campaign. It should be investigated or redesigned.</p>
+    </div>
+
+    <div class="insight">
+      <h4>Graduation is the Dominant Education Level</h4>
+      <p><strong>50.4%</strong> of customers hold a Graduation degree. PhD holders account for 21.7% and Masters for 16.5%. Only 2.4% have Basic education.</p>
+    </div>
+
+    <div class="insight">
+      <h4>Mature Customer Base</h4>
+      <p>Average age is <strong>55 years</strong> with a range of 28–84. The distribution is roughly normal, peaking in the 50s. Marketing strategies should be tailored for this demographic.</p>
+    </div>
+
+    <div class="insight">
+      <h4>Recency is Evenly Spread</h4>
+      <p>Recency (days since last purchase) is <strong>uniformly distributed</strong> from 0–99 days with a mean of 49 days. No strong clustering — customer activity is spread across the full range.</p>
+    </div>
+
+    <div class="insight">
+      <h4>Campaign Engagement Overall Low</h4>
+      <p>Only <strong>27.2%</strong> of customers accepted at least one campaign. The final response campaign at 14.93% outperforms all previous campaigns, suggesting improved targeting over time.</p>
+    </div>
+
+  </div>
+
+</div><!-- /container -->
+
+<div class="footer">
+  Made with IBM Bob
+</div>
+
+</body>
+</html>

@@ -1,0 +1,340 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Data Correlation – Marketing Campaign</title>
+<style>
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+  body { font-family: -apple-system,"Segoe UI",system-ui,sans-serif; font-size:14px; line-height:1.6; background:#f7f8fa; color:#1f2328; }
+
+  /* Header */
+  .header { background:#1f2328; color:#fff; padding:36px 40px 28px; }
+  .header .tag { display:inline-block; background:#10b981; color:#fff; font-size:11px; font-weight:600; letter-spacing:.08em; text-transform:uppercase; padding:3px 10px; border-radius:20px; margin-bottom:10px; }
+  .header h1 { font-size:26px; font-weight:700; margin-bottom:8px; }
+  .header p  { color:#adb5bd; font-size:13.5px; max-width:820px; line-height:1.65; }
+
+  .container { max-width:1060px; margin:0 auto; padding:36px 24px 70px; }
+
+  /* Section title */
+  .section-title { font-size:16px; font-weight:700; color:#1f2328; margin:40px 0 16px; padding-bottom:8px; border-bottom:2px solid #e5e7eb; display:flex; align-items:center; gap:8px; }
+  .dot { width:10px; height:10px; border-radius:50%; background:#3b82d4; display:inline-block; flex-shrink:0; }
+
+  /* Correlation scale legend */
+  .scale-legend { display:flex; align-items:center; gap:0; margin-bottom:24px; border:1px solid #e5e7eb; border-radius:8px; overflow:hidden; background:#fff; }
+  .scale-block { flex:1; padding:10px 8px; text-align:center; font-size:11.5px; font-weight:600; }
+  .sb-strong-neg  { background:#2563eb; color:#fff; }
+  .sb-mod-neg     { background:#93c5fd; color:#1b5fc4; }
+  .sb-weak        { background:#f7f8fa; color:#57606a; border-left:1px solid #e5e7eb; border-right:1px solid #e5e7eb; }
+  .sb-mod-pos     { background:#fca5a5; color:#991b1b; }
+  .sb-strong-pos  { background:#dc2626; color:#fff; }
+  .scale-block .sb-range { font-size:10px; font-weight:400; opacity:.85; margin-top:2px; }
+
+  /* Heatmap cards */
+  .heatmap-grid { display:grid; grid-template-columns:1fr 1fr; gap:20px; margin-bottom:10px; }
+  @media (max-width:800px) { .heatmap-grid { grid-template-columns:1fr; } }
+  .chart-card { background:#fff; border:1px solid #e5e7eb; border-radius:12px; padding:16px; }
+  .chart-card h3 { font-size:13px; font-weight:700; color:#1f2328; margin-bottom:4px; }
+  .chart-card p  { font-size:12px; color:#57606a; margin-bottom:12px; }
+  .chart-card img { width:100%; border-radius:6px; display:block; }
+
+  /* Full-width chart */
+  .chart-full { background:#fff; border:1px solid #e5e7eb; border-radius:12px; padding:16px; margin-bottom:10px; }
+  .chart-full h3 { font-size:13px; font-weight:700; color:#1f2328; margin-bottom:4px; }
+  .chart-full p  { font-size:12px; color:#57606a; margin-bottom:12px; }
+  .chart-full img { width:100%; border-radius:6px; display:block; }
+
+  /* Target correlation bars */
+  .target-grid { display:grid; grid-template-columns:1fr 1fr; gap:20px; }
+  @media (max-width:800px) { .target-grid { grid-template-columns:1fr; } }
+
+  .corr-bar-card { background:#fff; border:1px solid #e5e7eb; border-radius:12px; padding:18px; }
+  .corr-bar-card h3 { font-size:13.5px; font-weight:700; margin-bottom:4px; }
+  .corr-bar-card p  { font-size:12px; color:#57606a; margin-bottom:16px; }
+  .corr-bar-card img { width:100%; border-radius:6px; display:block; }
+
+  /* Pairs table */
+  .table-wrap { overflow-x:auto; }
+  table { width:100%; border-collapse:collapse; font-size:13px; }
+  thead th { background:#1f2328; color:#fff; padding:10px 14px; text-align:left; font-weight:600; white-space:nowrap; }
+  tbody tr:nth-child(odd)  { background:#fff; }
+  tbody tr:nth-child(even) { background:#f7f8fa; }
+  tbody tr:hover { background:#eef4ff; }
+  tbody td { padding:9px 14px; border-bottom:1px solid #eaecef; vertical-align:middle; }
+
+  /* Inline r-bar */
+  .r-bar-wrap { display:flex; align-items:center; gap:8px; }
+  .r-bar-bg { flex:1; background:#f0f0f0; border-radius:4px; height:10px; overflow:hidden; max-width:140px; }
+  .r-bar-fill { height:100%; border-radius:4px; }
+  .r-num { font-size:12.5px; font-weight:700; min-width:44px; }
+
+  /* Strength + direction badges */
+  .badge { padding:2px 8px; border-radius:20px; font-size:11px; font-weight:700; text-transform:uppercase; letter-spacing:.04em; }
+  .badge-strong   { background:#fee2e2; color:#991b1b; }
+  .badge-moderate { background:#fef3c7; color:#92400e; }
+  .badge-positive { background:#d1fae5; color:#065f46; }
+  .badge-negative { background:#ede9ff; color:#6d28d9; }
+
+  /* Insight boxes */
+  .insights-grid { display:grid; grid-template-columns:repeat(auto-fill,minmax(290px,1fr)); gap:14px; }
+  .insight-card { background:#fff; border:1px solid #e5e7eb; border-left:4px solid #3b82d4; border-radius:0 10px 10px 0; padding:14px 16px; }
+  .insight-card.neg { border-left-color:#7c5cd8; }
+  .insight-card h4  { font-size:13px; font-weight:700; color:#1f2328; margin-bottom:5px; }
+  .insight-card p   { font-size:12.5px; color:#57606a; }
+  .insight-card .r-tag { display:inline-block; background:#f7f8fa; border:1px solid #e5e7eb; border-radius:4px; padding:1px 7px; font-size:11.5px; font-weight:700; margin-left:6px; }
+
+  /* Footer */
+  .footer { text-align:center; margin-top:60px; padding-top:20px; border-top:1px solid #e5e7eb; font-size:12px; color:#57606a; }
+</style>
+</head>
+<body>
+
+<div class="header">
+  <div class="tag">Section 4</div>
+  <h1>Data Correlation</h1>
+  <p>
+    Pearson correlation measures the <strong style="color:#fff">linear relationship</strong> between two numeric columns.
+    Values range from <strong style="color:#fff">−1</strong> (perfect negative) to <strong style="color:#fff">+1</strong> (perfect positive).
+    A value near <strong style="color:#fff">0</strong> means no linear relationship.
+    Strong correlations (|r| ≥ 0.6) reveal which variables move together — useful for targeting, pricing, and segmentation strategy.
+  </p>
+</div>
+
+<div class="container">
+
+  <!-- Scale legend -->
+  <div class="section-title"><span class="dot" style="background:#10b981"></span> Pearson r Interpretation Scale</div>
+  <div class="scale-legend">
+    <div class="scale-block sb-strong-neg">Strong Negative<div class="sb-range">r ≤ −0.6</div></div>
+    <div class="scale-block sb-mod-neg">Moderate Negative<div class="sb-range">−0.6 &lt; r ≤ −0.3</div></div>
+    <div class="scale-block sb-weak">Weak / None<div class="sb-range">−0.3 &lt; r &lt; 0.3</div></div>
+    <div class="scale-block sb-mod-pos">Moderate Positive<div class="sb-range">0.3 ≤ r &lt; 0.6</div></div>
+    <div class="scale-block sb-strong-pos">Strong Positive<div class="sb-range">r ≥ 0.6</div></div>
+  </div>
+
+  <!-- Heatmaps -->
+  <div class="section-title"><span class="dot" style="background:#3b82d4"></span> Correlation Heatmaps</div>
+  <div class="heatmap-grid">
+    <div class="chart-card">
+      <h3>Key Features Heatmap (13 columns)</h3>
+      <p>Most readable view — core demographic, spend, purchase, and behaviour variables. Dark red = strong positive, dark blue = strong negative.</p>
+      <img src="charts/corr/corr_heatmap_key.png" alt="Key features heatmap">
+    </div>
+    <div class="chart-card">
+      <h3>Full Heatmap (24 columns)</h3>
+      <p>All numeric columns including campaign flags. Gives a complete overview of relationships across the entire dataset.</p>
+      <img src="charts/corr/corr_heatmap_full.png" alt="Full heatmap">
+    </div>
+  </div>
+
+  <!-- Scatter top 6 -->
+  <div class="section-title"><span class="dot" style="background:#f59e0b"></span> Top 6 Strongest Correlated Pairs (Scatter)</div>
+  <div class="chart-full">
+    <h3>Scatter Plots — 6 Strongest Pairs with Trend Lines</h3>
+    <p>Each scatter point is one customer. The black trend line shows the direction and strength of the relationship. r value is shown in each panel title.</p>
+    <img src="charts/corr/corr_top_scatter.png" alt="Top 6 scatter plots">
+  </div>
+
+  <!-- Income vs Spend highlighted -->
+  <div class="chart-full">
+    <h3>Income vs Total Spend — coloured by Age</h3>
+    <p>Darker blue = older customers. The red trend line confirms a strong positive relationship (r = 0.79). Older, higher-income customers are the biggest spenders.</p>
+    <img src="charts/corr/corr_income_vs_spend.png" alt="Income vs Total Spend">
+  </div>
+
+  <!-- Target correlations side by side -->
+  <div class="section-title"><span class="dot" style="background:#ef4444"></span> What Drives Total Spend &amp; Income?</div>
+  <div class="target-grid">
+    <div class="corr-bar-card">
+      <h3>Top Correlates with Total Spend</h3>
+      <p>Bars show absolute |r| value. Blue = positive, red = negative relationship.</p>
+      <img src="charts/corr/corr_totalspend_bar.png" alt="TotalSpend correlations">
+    </div>
+    <div class="corr-bar-card">
+      <h3>Top Correlates with Income</h3>
+      <p>Purple = positive, red = negative relationship with annual income.</p>
+      <img src="charts/corr/corr_income_bar.png" alt="Income correlations">
+    </div>
+  </div>
+
+  <!-- Strong pairs table -->
+  <div class="section-title"><span class="dot" style="background:#7c5cd8"></span> All Strong Correlations (|r| ≥ 0.5)</div>
+  <div class="table-wrap">
+    <table>
+      <thead>
+        <tr>
+          <th>#</th>
+          <th>Column 1</th>
+          <th>Column 2</th>
+          <th>Pearson r</th>
+          <th>Strength</th>
+          <th>Direction</th>
+          <th>Interpretation</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td>1</td><td>TotalSpend</td><td>MntWines</td>
+          <td><div class="r-bar-wrap"><div class="r-bar-bg"><div class="r-bar-fill" style="width:89.2%;background:#dc2626"></div></div><span class="r-num" style="color:#dc2626">+0.892</span></div></td>
+          <td><span class="badge badge-strong">Strong</span></td><td><span class="badge badge-positive">Positive</span></td>
+          <td>Wine spend is the biggest single driver of total spend</td>
+        </tr>
+        <tr>
+          <td>2</td><td>TotalSpend</td><td>MntMeatProducts</td>
+          <td><div class="r-bar-wrap"><div class="r-bar-bg"><div class="r-bar-fill" style="width:84.3%;background:#dc2626"></div></div><span class="r-num" style="color:#dc2626">+0.843</span></div></td>
+          <td><span class="badge badge-strong">Strong</span></td><td><span class="badge badge-positive">Positive</span></td>
+          <td>Meat spend is the 2nd biggest driver of total spend</td>
+        </tr>
+        <tr>
+          <td>3</td><td>Income</td><td>TotalSpend</td>
+          <td><div class="r-bar-wrap"><div class="r-bar-bg"><div class="r-bar-fill" style="width:78.9%;background:#dc2626"></div></div><span class="r-num" style="color:#dc2626">+0.789</span></div></td>
+          <td><span class="badge badge-strong">Strong</span></td><td><span class="badge badge-positive">Positive</span></td>
+          <td>Higher income customers spend significantly more</td>
+        </tr>
+        <tr>
+          <td>4</td><td>TotalSpend</td><td>NumCatalogPurchases</td>
+          <td><div class="r-bar-wrap"><div class="r-bar-bg"><div class="r-bar-fill" style="width:77.8%;background:#dc2626"></div></div><span class="r-num" style="color:#dc2626">+0.778</span></div></td>
+          <td><span class="badge badge-strong">Strong</span></td><td><span class="badge badge-positive">Positive</span></td>
+          <td>Catalog buyers spend the most across all channels</td>
+        </tr>
+        <tr>
+          <td>5</td><td>MntMeatProducts</td><td>NumCatalogPurchases</td>
+          <td><div class="r-bar-wrap"><div class="r-bar-bg"><div class="r-bar-fill" style="width:72.3%;background:#dc2626"></div></div><span class="r-num" style="color:#dc2626">+0.723</span></div></td>
+          <td><span class="badge badge-strong">Strong</span></td><td><span class="badge badge-positive">Positive</span></td>
+          <td>Meat buyers strongly prefer ordering via catalog</td>
+        </tr>
+        <tr>
+          <td>6</td><td>Income</td><td>NumCatalogPurchases</td>
+          <td><div class="r-bar-wrap"><div class="r-bar-bg"><div class="r-bar-fill" style="width:69.4%;background:#dc2626"></div></div><span class="r-num" style="color:#dc2626">+0.694</span></div></td>
+          <td><span class="badge badge-strong">Strong</span></td><td><span class="badge badge-positive">Positive</span></td>
+          <td>High earners disproportionately use catalog purchasing</td>
+        </tr>
+        <tr>
+          <td>7</td><td>Income</td><td>MntWines</td>
+          <td><div class="r-bar-wrap"><div class="r-bar-bg"><div class="r-bar-fill" style="width:68.6%;background:#dc2626"></div></div><span class="r-num" style="color:#dc2626">+0.686</span></div></td>
+          <td><span class="badge badge-strong">Strong</span></td><td><span class="badge badge-positive">Positive</span></td>
+          <td>Wine is an income-sensitive luxury purchase</td>
+        </tr>
+        <tr>
+          <td>8</td><td>Income</td><td>MntMeatProducts</td>
+          <td><div class="r-bar-wrap"><div class="r-bar-bg"><div class="r-bar-fill" style="width:68.4%;background:#dc2626"></div></div><span class="r-num" style="color:#dc2626">+0.684</span></div></td>
+          <td><span class="badge badge-strong">Strong</span></td><td><span class="badge badge-positive">Positive</span></td>
+          <td>Premium meat is purchased more by higher earners</td>
+        </tr>
+        <tr>
+          <td>9</td><td>TotalSpend</td><td>NumStorePurchases</td>
+          <td><div class="r-bar-wrap"><div class="r-bar-bg"><div class="r-bar-fill" style="width:67.5%;background:#dc2626"></div></div><span class="r-num" style="color:#dc2626">+0.675</span></div></td>
+          <td><span class="badge badge-strong">Strong</span></td><td><span class="badge badge-positive">Positive</span></td>
+          <td>High spenders also prefer visiting stores in person</td>
+        </tr>
+        <tr>
+          <td>10</td><td>Income</td><td>NumWebVisitsMonth</td>
+          <td><div class="r-bar-wrap"><div class="r-bar-bg"><div class="r-bar-fill" style="width:64.6%;background:#7c5cd8"></div></div><span class="r-num" style="color:#7c5cd8">−0.646</span></div></td>
+          <td><span class="badge badge-strong">Strong</span></td><td><span class="badge badge-negative">Negative</span></td>
+          <td>Lower-income customers visit the website more frequently</td>
+        </tr>
+        <tr>
+          <td>11</td><td>TotalSpend</td><td>MntFishProducts</td>
+          <td><div class="r-bar-wrap"><div class="r-bar-bg"><div class="r-bar-fill" style="width:64.2%;background:#dc2626"></div></div><span class="r-num" style="color:#dc2626">+0.642</span></div></td>
+          <td><span class="badge badge-strong">Strong</span></td><td><span class="badge badge-positive">Positive</span></td>
+          <td>Fish spend contributes meaningfully to total spend</td>
+        </tr>
+        <tr>
+          <td>12</td><td>MntWines</td><td>NumStorePurchases</td>
+          <td><div class="r-bar-wrap"><div class="r-bar-bg"><div class="r-bar-fill" style="width:64.2%;background:#dc2626"></div></div><span class="r-num" style="color:#dc2626">+0.642</span></div></td>
+          <td><span class="badge badge-strong">Strong</span></td><td><span class="badge badge-positive">Positive</span></td>
+          <td>Wine buyers prefer to shop in-store</td>
+        </tr>
+        <tr>
+          <td>13</td><td>MntWines</td><td>NumCatalogPurchases</td>
+          <td><div class="r-bar-wrap"><div class="r-bar-bg"><div class="r-bar-fill" style="width:63.5%;background:#dc2626"></div></div><span class="r-num" style="color:#dc2626">+0.635</span></div></td>
+          <td><span class="badge badge-strong">Strong</span></td><td><span class="badge badge-positive">Positive</span></td>
+          <td>Wine buyers also shop heavily via catalog</td>
+        </tr>
+        <tr>
+          <td>14</td><td>Income</td><td>NumStorePurchases</td>
+          <td><div class="r-bar-wrap"><div class="r-bar-bg"><div class="r-bar-fill" style="width:62.8%;background:#dc2626"></div></div><span class="r-num" style="color:#dc2626">+0.628</span></div></td>
+          <td><span class="badge badge-strong">Strong</span></td><td><span class="badge badge-positive">Positive</span></td>
+          <td>Affluent customers prefer in-store shopping</td>
+        </tr>
+        <tr>
+          <td>15</td><td>TotalSpend</td><td>MntFruits</td>
+          <td><div class="r-bar-wrap"><div class="r-bar-bg"><div class="r-bar-fill" style="width:61.3%;background:#dc2626"></div></div><span class="r-num" style="color:#dc2626">+0.613</span></div></td>
+          <td><span class="badge badge-strong">Strong</span></td><td><span class="badge badge-positive">Positive</span></td>
+          <td>High overall spenders also buy more fruits</td>
+        </tr>
+        <tr>
+          <td>16</td><td>TotalSpend</td><td>MntSweetProducts</td>
+          <td><div class="r-bar-wrap"><div class="r-bar-bg"><div class="r-bar-fill" style="width:60.3%;background:#dc2626"></div></div><span class="r-num" style="color:#dc2626">+0.603</span></div></td>
+          <td><span class="badge badge-strong">Strong</span></td><td><span class="badge badge-positive">Positive</span></td>
+          <td>Sweet spenders are part of the higher-spend group</td>
+        </tr>
+        <tr>
+          <td>17</td><td>MntFruits</td><td>MntFishProducts</td>
+          <td><div class="r-bar-wrap"><div class="r-bar-bg"><div class="r-bar-fill" style="width:59.4%;background:#f59e0b"></div></div><span class="r-num" style="color:#b45309">+0.594</span></div></td>
+          <td><span class="badge badge-moderate">Moderate</span></td><td><span class="badge badge-positive">Positive</span></td>
+          <td>Customers who buy specialty items buy across categories</td>
+        </tr>
+        <tr>
+          <td>18</td><td>TotalSpend</td><td>Kidhome</td>
+          <td><div class="r-bar-wrap"><div class="r-bar-bg"><div class="r-bar-fill" style="width:55.7%;background:#7c5cd8"></div></div><span class="r-num" style="color:#7c5cd8">−0.557</span></div></td>
+          <td><span class="badge badge-moderate">Moderate</span></td><td><span class="badge badge-negative">Negative</span></td>
+          <td>Customers with young children spend considerably less</td>
+        </tr>
+        <tr>
+          <td>19</td><td>MntMeatProducts</td><td>NumWebVisitsMonth</td>
+          <td><div class="r-bar-wrap"><div class="r-bar-bg"><div class="r-bar-fill" style="width:53.9%;background:#7c5cd8"></div></div><span class="r-num" style="color:#7c5cd8">−0.539</span></div></td>
+          <td><span class="badge badge-moderate">Moderate</span></td><td><span class="badge badge-negative">Negative</span></td>
+          <td>Heavy meat spenders browse the website less</td>
+        </tr>
+        <tr>
+          <td>20</td><td>Income</td><td>Kidhome</td>
+          <td><div class="r-bar-wrap"><div class="r-bar-bg"><div class="r-bar-fill" style="width:51.0%;background:#7c5cd8"></div></div><span class="r-num" style="color:#7c5cd8">−0.510</span></div></td>
+          <td><span class="badge badge-moderate">Moderate</span></td><td><span class="badge badge-negative">Negative</span></td>
+          <td>Lower-income households tend to have more young children</td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+
+  <!-- Key Insights -->
+  <div class="section-title"><span class="dot" style="background:#ef4444"></span> Key Correlation Insights</div>
+  <div class="insights-grid">
+
+    <div class="insight-card">
+      <h4>Income is the Master Driver <span class="r-tag">r = 0.789</span></h4>
+      <p>Income is the single strongest external predictor of total spend. As income rises, spending rises across wines, meat, fish, and catalog purchases simultaneously.</p>
+    </div>
+
+    <div class="insight-card">
+      <h4>Wines + Meat = Core Revenue <span class="r-tag">r = 0.892 / 0.843</span></h4>
+      <p>Wine and meat spend together explain the majority of total revenue variation. These two categories should be prioritised in any premium campaign.</p>
+    </div>
+
+    <div class="insight-card">
+      <h4>Catalog Buyers are High-Value <span class="r-tag">r = 0.778</span></h4>
+      <p>Catalog purchasing correlates strongly with total spend AND income. Catalog users are the highest-value segment and deserve dedicated retention efforts.</p>
+    </div>
+
+    <div class="insight-card neg">
+      <h4>Children Suppress Spending <span class="r-tag" style="color:#7c5cd8">r = −0.557</span></h4>
+      <p>Having young children at home is a moderate negative predictor of total spend. Families with kids are likely constrained in discretionary spending.</p>
+    </div>
+
+    <div class="insight-card neg">
+      <h4>Web Visits ≠ Web Purchases <span class="r-tag" style="color:#7c5cd8">r = −0.646</span></h4>
+      <p>Lower-income customers visit the website MORE often but buy less. High-income customers visit less but purchase directly (store/catalog). Website traffic alone is not a spend signal.</p>
+    </div>
+
+    <div class="insight-card">
+      <h4>Specialty Buyers Cross-Buy <span class="r-tag">r ≈ 0.57–0.59</span></h4>
+      <p>Fruit, fish, and sweet spend are moderately correlated with each other. Customers who buy in one specialty category tend to buy across all of them — ideal for cross-sell bundling.</p>
+    </div>
+
+  </div>
+
+</div><!-- /container -->
+
+<div class="footer">Made with IBM Bob</div>
+</body>
+</html>

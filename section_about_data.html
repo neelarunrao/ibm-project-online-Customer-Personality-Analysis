@@ -1,0 +1,358 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>About Data – Marketing Campaign</title>
+<style>
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+  body {
+    font-family: -apple-system, "Segoe UI", system-ui, sans-serif;
+    font-size: 14px; line-height: 1.6;
+    background: #f7f8fa; color: #1f2328;
+  }
+
+  /* ── Header ── */
+  .header {
+    background: #1f2328; color: #fff;
+    padding: 36px 40px 28px;
+  }
+  .header .tag {
+    display: inline-block; background: #3b82d4;
+    color: #fff; font-size: 11px; font-weight: 600;
+    letter-spacing: .08em; text-transform: uppercase;
+    padding: 3px 10px; border-radius: 20px; margin-bottom: 10px;
+  }
+  .header h1 { font-size: 26px; font-weight: 700; margin-bottom: 8px; }
+  .header p  { color: #adb5bd; font-size: 13.5px; max-width: 780px; line-height: 1.65; }
+
+  /* ── Container ── */
+  .container { max-width: 1100px; margin: 0 auto; padding: 36px 24px 70px; }
+
+  /* ── Section title ── */
+  .section-title {
+    font-size: 16px; font-weight: 700; color: #1f2328;
+    margin: 40px 0 14px;
+    padding-bottom: 8px; border-bottom: 2px solid #e5e7eb;
+    display: flex; align-items: center; gap: 8px;
+  }
+  .section-title .dot {
+    width: 10px; height: 10px; border-radius: 50%;
+    background: #3b82d4; display: inline-block; flex-shrink: 0;
+  }
+
+  /* ── Dataset stats strip ── */
+  .stats-strip {
+    display: flex; gap: 16px; flex-wrap: wrap; margin-bottom: 32px;
+  }
+  .stat-pill {
+    background: #fff; border: 1px solid #e5e7eb; border-radius: 8px;
+    padding: 12px 20px; display: flex; flex-direction: column;
+    min-width: 150px;
+  }
+  .stat-pill .sp-label { font-size: 11px; color: #57606a;
+                         text-transform: uppercase; letter-spacing: .06em; }
+  .stat-pill .sp-value { font-size: 22px; font-weight: 700; color: #1f2328; }
+
+  /* ── Legend ── */
+  .legend {
+    display: flex; gap: 20px; flex-wrap: wrap;
+    margin-bottom: 20px; align-items: center;
+  }
+  .legend-item {
+    display: flex; align-items: center; gap: 7px; font-size: 12.5px; color: #1f2328;
+  }
+  .legend-dot {
+    width: 13px; height: 13px; border-radius: 3px; flex-shrink: 0;
+  }
+  .ld-unique      { background: #7c5cd8; }
+  .ld-numerical   { background: #3b82d4; }
+  .ld-categorical { background: #10b981; }
+
+  /* ── Data table ── */
+  .table-outer {
+    border: 1px solid #e5e7eb; border-radius: 10px;
+    overflow: hidden; background: #fff;
+  }
+  .table-scroll-x { overflow-x: auto; }
+
+  /* Fixed 7 visible rows + scroll */
+  .table-scroll-y {
+    max-height: calc(7 * 42px + 44px); /* 7 rows × 42px + header 44px */
+    overflow-y: auto;
+  }
+  .table-scroll-y::-webkit-scrollbar { width: 7px; }
+  .table-scroll-y::-webkit-scrollbar-track { background: #f7f8fa; }
+  .table-scroll-y::-webkit-scrollbar-thumb { background: #c8cdd5; border-radius: 4px; }
+
+  table { width: 100%; border-collapse: collapse; font-size: 12.5px; white-space: nowrap; }
+
+  thead th {
+    position: sticky; top: 0; z-index: 2;
+    padding: 10px 13px;
+    font-size: 11.5px; font-weight: 700; letter-spacing: .03em;
+    text-align: left; white-space: nowrap;
+    border-right: 1px solid rgba(255,255,255,0.15);
+  }
+  thead th:last-child { border-right: none; }
+
+  /* Column type colours — header */
+  th.col-unique      { background: #7c5cd8; color: #fff; }
+  th.col-numerical   { background: #3b82d4; color: #fff; }
+  th.col-categorical { background: #10b981; color: #fff; }
+
+  /* Column type colours — cells */
+  tbody tr:nth-child(odd)  { background: #fff; }
+  tbody tr:nth-child(even) { background: #f7f8fa; }
+  tbody tr:hover { background: #eef4ff; }
+
+  tbody td {
+    padding: 9px 13px; border-bottom: 1px solid #eaecef;
+    border-right: 1px solid #eaecef;
+    vertical-align: middle;
+  }
+  tbody td:last-child { border-right: none; }
+
+  td.col-unique      { color: #7c5cd8; font-weight: 600; }
+  td.col-numerical   { color: #1b5fc4; }
+  td.col-categorical { color: #0a7a56; font-weight: 500; }
+  td.null-val        { color: #ef4444; font-style: italic; }
+
+  .row-count {
+    padding: 8px 14px;
+    font-size: 11.5px; color: #57606a;
+    border-top: 1px solid #e5e7eb;
+    background: #f7f8fa;
+  }
+
+  /* ── Column dictionary ── */
+  .col-dict {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(310px, 1fr));
+    gap: 10px; margin-top: 10px;
+  }
+  .col-card {
+    background: #fff; border: 1px solid #e5e7eb;
+    border-radius: 8px; padding: 12px 14px;
+    display: flex; gap: 10px; align-items: flex-start;
+  }
+  .col-badge {
+    display: inline-block; padding: 2px 8px; border-radius: 20px;
+    font-size: 10.5px; font-weight: 700; text-transform: uppercase;
+    letter-spacing: .06em; flex-shrink: 0; margin-top: 2px;
+  }
+  .badge-unique      { background: #ede9ff; color: #7c5cd8; }
+  .badge-numerical   { background: #dbeafe; color: #1b5fc4; }
+  .badge-categorical { background: #d1fae5; color: #065f46; }
+
+  .col-info .col-name {
+    font-size: 12.5px; font-weight: 700; color: #1f2328; margin-bottom: 2px;
+  }
+  .col-info .col-desc {
+    font-size: 12px; color: #57606a; line-height: 1.5;
+  }
+  .col-info .col-meta {
+    font-size: 11px; color: #adb5bd; margin-top: 3px;
+  }
+
+  /* ── Footer ── */
+  .footer {
+    text-align: center; margin-top: 60px;
+    padding-top: 20px; border-top: 1px solid #e5e7eb;
+    font-size: 12px; color: #57606a;
+  }
+</style>
+</head>
+<body>
+
+<div class="header">
+  <div class="tag">Section 1</div>
+  <h1>About the Data</h1>
+  <p>
+    This dataset captures customer behaviour and demographics for a retail company's marketing campaigns.
+    It contains <strong style="color:#fff">2,240 customer records</strong> across
+    <strong style="color:#fff">29 attributes</strong>, covering personal information (age, income, education,
+    marital status), household composition, product spending across 6 categories, purchase channel preferences,
+    and responses to 5 targeted marketing campaigns. The goal is to understand customer profiles and identify
+    which segments respond positively to campaigns.
+  </p>
+</div>
+
+<div class="container">
+
+  <!-- ── Dataset Stats ── -->
+  <div class="stats-strip">
+    <div class="stat-pill">
+      <span class="sp-label">Total Rows</span>
+      <span class="sp-value">2,240</span>
+    </div>
+    <div class="stat-pill">
+      <span class="sp-label">Total Columns</span>
+      <span class="sp-value">29</span>
+    </div>
+    <div class="stat-pill">
+      <span class="sp-label">Unique ID Columns</span>
+      <span class="sp-value">1</span>
+    </div>
+    <div class="stat-pill">
+      <span class="sp-label">Numerical Columns</span>
+      <span class="sp-value">19</span>
+    </div>
+    <div class="stat-pill">
+      <span class="sp-label">Categorical Columns</span>
+      <span class="sp-value">9</span>
+    </div>
+    <div class="stat-pill">
+      <span class="sp-label">Missing Values</span>
+      <span class="sp-value">24</span>
+    </div>
+  </div>
+
+  <!-- ── Data Table ── -->
+  <div class="section-title"><span class="dot"></span> Data Preview</div>
+
+  <div class="legend">
+    <div class="legend-item"><span class="legend-dot ld-unique"></span> Unique / ID</div>
+    <div class="legend-item"><span class="legend-dot ld-numerical"></span> Numerical</div>
+    <div class="legend-item"><span class="legend-dot ld-categorical"></span> Categorical</div>
+  </div>
+
+  <div class="table-outer">
+    <div class="table-scroll-x">
+      <div class="table-scroll-y" id="dataTable">
+        <table id="mainTable">
+          <thead id="tableHead"></thead>
+          <tbody id="tableBody"></tbody>
+        </table>
+      </div>
+    </div>
+    <div class="row-count" id="rowCount"></div>
+  </div>
+
+  <!-- ── Column Dictionary ── -->
+  <div class="section-title" style="margin-top:48px"><span class="dot" style="background:#10b981"></span> Column Dictionary</div>
+  <div class="col-dict" id="colDict"></div>
+
+</div><!-- /container -->
+
+<div class="footer">Made with IBM Bob</div>
+
+<script>
+// ── Column metadata (from Python output) ──────────────────────────────
+const COLUMNS = [
+  { name:"ID",                  type:"unique",      dtype:"int64",   nulls:0,  desc:"Unique customer identifier" },
+  { name:"Year_Birth",          type:"numerical",   dtype:"int64",   nulls:0,  desc:"Customer's year of birth" },
+  { name:"Education",           type:"categorical", dtype:"object",  nulls:0,  desc:"Highest education level attained" },
+  { name:"Marital_Status",      type:"categorical", dtype:"object",  nulls:0,  desc:"Current marital status" },
+  { name:"Income",              type:"numerical",   dtype:"float64", nulls:24, desc:"Annual household income (USD)" },
+  { name:"Kidhome",             type:"numerical",   dtype:"int64",   nulls:0,  desc:"Number of small children in household" },
+  { name:"Teenhome",            type:"numerical",   dtype:"int64",   nulls:0,  desc:"Number of teenagers in household" },
+  { name:"Dt_Customer",         type:"categorical", dtype:"object",  nulls:0,  desc:"Date the customer enrolled with the company" },
+  { name:"Recency",             type:"numerical",   dtype:"int64",   nulls:0,  desc:"Days since the customer's last purchase" },
+  { name:"MntWines",            type:"numerical",   dtype:"int64",   nulls:0,  desc:"Amount spent on wine in the last 2 years ($)" },
+  { name:"MntFruits",           type:"numerical",   dtype:"int64",   nulls:0,  desc:"Amount spent on fruits in the last 2 years ($)" },
+  { name:"MntMeatProducts",     type:"numerical",   dtype:"int64",   nulls:0,  desc:"Amount spent on meat in the last 2 years ($)" },
+  { name:"MntFishProducts",     type:"numerical",   dtype:"int64",   nulls:0,  desc:"Amount spent on fish in the last 2 years ($)" },
+  { name:"MntSweetProducts",    type:"numerical",   dtype:"int64",   nulls:0,  desc:"Amount spent on sweets in the last 2 years ($)" },
+  { name:"MntGoldProds",        type:"numerical",   dtype:"int64",   nulls:0,  desc:"Amount spent on gold products in the last 2 years ($)" },
+  { name:"NumDealsPurchases",   type:"numerical",   dtype:"int64",   nulls:0,  desc:"Number of purchases made with a discount" },
+  { name:"NumWebPurchases",     type:"numerical",   dtype:"int64",   nulls:0,  desc:"Number of purchases made through the website" },
+  { name:"NumCatalogPurchases", type:"numerical",   dtype:"int64",   nulls:0,  desc:"Number of purchases made via catalogue" },
+  { name:"NumStorePurchases",   type:"numerical",   dtype:"int64",   nulls:0,  desc:"Number of purchases made directly in stores" },
+  { name:"NumWebVisitsMonth",   type:"numerical",   dtype:"int64",   nulls:0,  desc:"Number of website visits in the last month" },
+  { name:"AcceptedCmp3",        type:"categorical", dtype:"int64",   nulls:0,  desc:"1 if customer accepted offer in Campaign 3, else 0" },
+  { name:"AcceptedCmp4",        type:"categorical", dtype:"int64",   nulls:0,  desc:"1 if customer accepted offer in Campaign 4, else 0" },
+  { name:"AcceptedCmp5",        type:"categorical", dtype:"int64",   nulls:0,  desc:"1 if customer accepted offer in Campaign 5, else 0" },
+  { name:"AcceptedCmp1",        type:"categorical", dtype:"int64",   nulls:0,  desc:"1 if customer accepted offer in Campaign 1, else 0" },
+  { name:"AcceptedCmp2",        type:"categorical", dtype:"int64",   nulls:0,  desc:"1 if customer accepted offer in Campaign 2, else 0" },
+  { name:"Complain",            type:"categorical", dtype:"int64",   nulls:0,  desc:"1 if customer complained in the last 2 years, else 0" },
+  { name:"Z_CostContact",       type:"numerical",   dtype:"int64",   nulls:0,  desc:"Fixed cost of contacting a customer (constant = 3)" },
+  { name:"Z_Revenue",           type:"numerical",   dtype:"int64",   nulls:0,  desc:"Fixed revenue from a responding customer (constant = 11)" },
+  { name:"Response",            type:"categorical", dtype:"int64",   nulls:0,  desc:"1 if customer accepted the final campaign offer, else 0" },
+];
+
+// ── Sample rows (20 rows from Python) ────────────────────────────────
+const ROWS = [
+  {ID:5524,Year_Birth:1957,Education:"Graduation",Marital_Status:"Single",Income:58138,Kidhome:0,Teenhome:0,Dt_Customer:"04-09-2012",Recency:58,MntWines:635,MntFruits:88,MntMeatProducts:546,MntFishProducts:172,MntSweetProducts:88,MntGoldProds:88,NumDealsPurchases:3,NumWebPurchases:8,NumCatalogPurchases:10,NumStorePurchases:4,NumWebVisitsMonth:7,AcceptedCmp3:0,AcceptedCmp4:0,AcceptedCmp5:0,AcceptedCmp1:0,AcceptedCmp2:0,Complain:0,Z_CostContact:3,Z_Revenue:11,Response:1},
+  {ID:2174,Year_Birth:1954,Education:"Graduation",Marital_Status:"Single",Income:46344,Kidhome:1,Teenhome:1,Dt_Customer:"08-03-2014",Recency:38,MntWines:11,MntFruits:1,MntMeatProducts:6,MntFishProducts:2,MntSweetProducts:1,MntGoldProds:6,NumDealsPurchases:2,NumWebPurchases:1,NumCatalogPurchases:1,NumStorePurchases:2,NumWebVisitsMonth:5,AcceptedCmp3:0,AcceptedCmp4:0,AcceptedCmp5:0,AcceptedCmp1:0,AcceptedCmp2:0,Complain:0,Z_CostContact:3,Z_Revenue:11,Response:0},
+  {ID:4141,Year_Birth:1965,Education:"Graduation",Marital_Status:"Together",Income:71613,Kidhome:0,Teenhome:0,Dt_Customer:"21-08-2013",Recency:26,MntWines:426,MntFruits:49,MntMeatProducts:127,MntFishProducts:111,MntSweetProducts:21,MntGoldProds:42,NumDealsPurchases:1,NumWebPurchases:8,NumCatalogPurchases:2,NumStorePurchases:10,NumWebVisitsMonth:4,AcceptedCmp3:0,AcceptedCmp4:0,AcceptedCmp5:0,AcceptedCmp1:0,AcceptedCmp2:0,Complain:0,Z_CostContact:3,Z_Revenue:11,Response:0},
+  {ID:6182,Year_Birth:1984,Education:"Graduation",Marital_Status:"Together",Income:26646,Kidhome:1,Teenhome:0,Dt_Customer:"10-02-2014",Recency:26,MntWines:11,MntFruits:4,MntMeatProducts:20,MntFishProducts:10,MntSweetProducts:3,MntGoldProds:5,NumDealsPurchases:2,NumWebPurchases:2,NumCatalogPurchases:0,NumStorePurchases:4,NumWebVisitsMonth:6,AcceptedCmp3:0,AcceptedCmp4:0,AcceptedCmp5:0,AcceptedCmp1:0,AcceptedCmp2:0,Complain:0,Z_CostContact:3,Z_Revenue:11,Response:0},
+  {ID:5324,Year_Birth:1981,Education:"PhD",Marital_Status:"Married",Income:58293,Kidhome:1,Teenhome:0,Dt_Customer:"19-01-2014",Recency:94,MntWines:173,MntFruits:43,MntMeatProducts:118,MntFishProducts:46,MntSweetProducts:27,MntGoldProds:15,NumDealsPurchases:5,NumWebPurchases:5,NumCatalogPurchases:3,NumStorePurchases:6,NumWebVisitsMonth:5,AcceptedCmp3:0,AcceptedCmp4:0,AcceptedCmp5:0,AcceptedCmp1:0,AcceptedCmp2:0,Complain:0,Z_CostContact:3,Z_Revenue:11,Response:0},
+  {ID:7446,Year_Birth:1967,Education:"Master",Marital_Status:"Together",Income:62513,Kidhome:0,Teenhome:1,Dt_Customer:"09-09-2013",Recency:16,MntWines:520,MntFruits:42,MntMeatProducts:98,MntFishProducts:0,MntSweetProducts:42,MntGoldProds:14,NumDealsPurchases:2,NumWebPurchases:6,NumCatalogPurchases:4,NumStorePurchases:10,NumWebVisitsMonth:6,AcceptedCmp3:0,AcceptedCmp4:0,AcceptedCmp5:0,AcceptedCmp1:0,AcceptedCmp2:0,Complain:0,Z_CostContact:3,Z_Revenue:11,Response:0},
+  {ID:965,Year_Birth:1971,Education:"Graduation",Marital_Status:"Divorced",Income:55635,Kidhome:0,Teenhome:1,Dt_Customer:"13-11-2012",Recency:34,MntWines:235,MntFruits:65,MntMeatProducts:164,MntFishProducts:50,MntSweetProducts:49,MntGoldProds:27,NumDealsPurchases:4,NumWebPurchases:7,NumCatalogPurchases:3,NumStorePurchases:7,NumWebVisitsMonth:6,AcceptedCmp3:0,AcceptedCmp4:0,AcceptedCmp5:0,AcceptedCmp1:0,AcceptedCmp2:0,Complain:0,Z_CostContact:3,Z_Revenue:11,Response:0},
+  {ID:6177,Year_Birth:1985,Education:"PhD",Marital_Status:"Married",Income:33454,Kidhome:1,Teenhome:0,Dt_Customer:"08-05-2013",Recency:32,MntWines:76,MntFruits:10,MntMeatProducts:56,MntFishProducts:3,MntSweetProducts:1,MntGoldProds:23,NumDealsPurchases:2,NumWebPurchases:4,NumCatalogPurchases:0,NumStorePurchases:4,NumWebVisitsMonth:8,AcceptedCmp3:0,AcceptedCmp4:0,AcceptedCmp5:0,AcceptedCmp1:0,AcceptedCmp2:0,Complain:0,Z_CostContact:3,Z_Revenue:11,Response:0},
+  {ID:4855,Year_Birth:1974,Education:"PhD",Marital_Status:"Together",Income:30351,Kidhome:1,Teenhome:0,Dt_Customer:"06-06-2013",Recency:19,MntWines:14,MntFruits:0,MntMeatProducts:24,MntFishProducts:3,MntSweetProducts:3,MntGoldProds:2,NumDealsPurchases:1,NumWebPurchases:3,NumCatalogPurchases:0,NumStorePurchases:2,NumWebVisitsMonth:9,AcceptedCmp3:0,AcceptedCmp4:0,AcceptedCmp5:0,AcceptedCmp1:0,AcceptedCmp2:0,Complain:0,Z_CostContact:3,Z_Revenue:11,Response:1},
+  {ID:5899,Year_Birth:1950,Education:"PhD",Marital_Status:"Together",Income:5648,Kidhome:1,Teenhome:1,Dt_Customer:"13-03-2014",Recency:68,MntWines:28,MntFruits:0,MntMeatProducts:6,MntFishProducts:1,MntSweetProducts:1,MntGoldProds:13,NumDealsPurchases:1,NumWebPurchases:1,NumCatalogPurchases:0,NumStorePurchases:0,NumWebVisitsMonth:20,AcceptedCmp3:1,AcceptedCmp4:0,AcceptedCmp5:0,AcceptedCmp1:0,AcceptedCmp2:0,Complain:0,Z_CostContact:3,Z_Revenue:11,Response:0},
+  {ID:1994,Year_Birth:1983,Education:"Graduation",Marital_Status:"Married",Income:null,Kidhome:1,Teenhome:0,Dt_Customer:"15-11-2013",Recency:11,MntWines:5,MntFruits:5,MntMeatProducts:6,MntFishProducts:0,MntSweetProducts:2,MntGoldProds:1,NumDealsPurchases:1,NumWebPurchases:1,NumCatalogPurchases:0,NumStorePurchases:2,NumWebVisitsMonth:7,AcceptedCmp3:0,AcceptedCmp4:0,AcceptedCmp5:0,AcceptedCmp1:0,AcceptedCmp2:0,Complain:0,Z_CostContact:3,Z_Revenue:11,Response:0},
+  {ID:387,Year_Birth:1976,Education:"Basic",Marital_Status:"Married",Income:7500,Kidhome:0,Teenhome:0,Dt_Customer:"13-11-2012",Recency:59,MntWines:6,MntFruits:16,MntMeatProducts:11,MntFishProducts:11,MntSweetProducts:1,MntGoldProds:16,NumDealsPurchases:1,NumWebPurchases:2,NumCatalogPurchases:0,NumStorePurchases:3,NumWebVisitsMonth:8,AcceptedCmp3:0,AcceptedCmp4:0,AcceptedCmp5:0,AcceptedCmp1:0,AcceptedCmp2:0,Complain:0,Z_CostContact:3,Z_Revenue:11,Response:0},
+  {ID:2125,Year_Birth:1959,Education:"Graduation",Marital_Status:"Divorced",Income:63033,Kidhome:0,Teenhome:0,Dt_Customer:"15-11-2013",Recency:82,MntWines:194,MntFruits:61,MntMeatProducts:480,MntFishProducts:225,MntSweetProducts:112,MntGoldProds:30,NumDealsPurchases:1,NumWebPurchases:3,NumCatalogPurchases:4,NumStorePurchases:8,NumWebVisitsMonth:2,AcceptedCmp3:0,AcceptedCmp4:0,AcceptedCmp5:0,AcceptedCmp1:0,AcceptedCmp2:0,Complain:0,Z_CostContact:3,Z_Revenue:11,Response:0},
+  {ID:8180,Year_Birth:1952,Education:"Master",Marital_Status:"Divorced",Income:59354,Kidhome:1,Teenhome:1,Dt_Customer:"15-11-2013",Recency:53,MntWines:233,MntFruits:2,MntMeatProducts:53,MntFishProducts:3,MntSweetProducts:5,MntGoldProds:14,NumDealsPurchases:3,NumWebPurchases:6,NumCatalogPurchases:1,NumStorePurchases:5,NumWebVisitsMonth:6,AcceptedCmp3:0,AcceptedCmp4:0,AcceptedCmp5:0,AcceptedCmp1:0,AcceptedCmp2:0,Complain:0,Z_CostContact:3,Z_Revenue:11,Response:0},
+  {ID:2569,Year_Birth:1961,Education:"Graduation",Marital_Status:"Divorced",Income:62871,Kidhome:0,Teenhome:0,Dt_Customer:"11-02-2013",Recency:65,MntWines:589,MntFruits:11,MntMeatProducts:160,MntFishProducts:21,MntSweetProducts:11,MntGoldProds:36,NumDealsPurchases:4,NumWebPurchases:7,NumCatalogPurchases:3,NumStorePurchases:7,NumWebVisitsMonth:5,AcceptedCmp3:0,AcceptedCmp4:0,AcceptedCmp5:0,AcceptedCmp1:0,AcceptedCmp2:0,Complain:0,Z_CostContact:3,Z_Revenue:11,Response:0},
+  {ID:7609,Year_Birth:1979,Education:"PhD",Marital_Status:"Married",Income:30608,Kidhome:1,Teenhome:1,Dt_Customer:"01-07-2013",Recency:35,MntWines:9,MntFruits:0,MntMeatProducts:11,MntFishProducts:0,MntSweetProducts:0,MntGoldProds:3,NumDealsPurchases:2,NumWebPurchases:3,NumCatalogPurchases:0,NumStorePurchases:4,NumWebVisitsMonth:8,AcceptedCmp3:0,AcceptedCmp4:0,AcceptedCmp5:0,AcceptedCmp1:0,AcceptedCmp2:0,Complain:0,Z_CostContact:3,Z_Revenue:11,Response:0},
+  {ID:1180,Year_Birth:1979,Education:"Graduation",Marital_Status:"Married",Income:52869,Kidhome:1,Teenhome:0,Dt_Customer:"24-11-2013",Recency:9,MntWines:468,MntFruits:0,MntMeatProducts:217,MntFishProducts:9,MntSweetProducts:0,MntGoldProds:6,NumDealsPurchases:4,NumWebPurchases:7,NumCatalogPurchases:5,NumStorePurchases:4,NumWebVisitsMonth:5,AcceptedCmp3:0,AcceptedCmp4:0,AcceptedCmp5:0,AcceptedCmp1:0,AcceptedCmp2:0,Complain:0,Z_CostContact:3,Z_Revenue:11,Response:1},
+  {ID:8755,Year_Birth:1958,Education:"Graduation",Marital_Status:"Married",Income:72300,Kidhome:1,Teenhome:0,Dt_Customer:"11-06-2013",Recency:48,MntWines:395,MntFruits:0,MntMeatProducts:72,MntFishProducts:0,MntSweetProducts:0,MntGoldProds:33,NumDealsPurchases:2,NumWebPurchases:5,NumCatalogPurchases:5,NumStorePurchases:7,NumWebVisitsMonth:5,AcceptedCmp3:0,AcceptedCmp4:0,AcceptedCmp5:0,AcceptedCmp1:0,AcceptedCmp2:0,Complain:0,Z_CostContact:3,Z_Revenue:11,Response:0},
+  {ID:1994,Year_Birth:1976,Education:"Graduation",Marital_Status:"Married",Income:11726,Kidhome:2,Teenhome:0,Dt_Customer:"12-03-2014",Recency:52,MntWines:3,MntFruits:0,MntMeatProducts:9,MntFishProducts:0,MntSweetProducts:0,MntGoldProds:12,NumDealsPurchases:2,NumWebPurchases:2,NumCatalogPurchases:0,NumStorePurchases:3,NumWebVisitsMonth:5,AcceptedCmp3:0,AcceptedCmp4:0,AcceptedCmp5:0,AcceptedCmp1:0,AcceptedCmp2:0,Complain:0,Z_CostContact:3,Z_Revenue:11,Response:0},
+  {ID:6710,Year_Birth:1965,Education:"Graduation",Marital_Status:"Together",Income:46310,Kidhome:1,Teenhome:0,Dt_Customer:"12-03-2013",Recency:12,MntWines:144,MntFruits:0,MntMeatProducts:76,MntFishProducts:0,MntSweetProducts:0,MntGoldProds:7,NumDealsPurchases:4,NumWebPurchases:5,NumCatalogPurchases:1,NumStorePurchases:5,NumWebVisitsMonth:5,AcceptedCmp3:0,AcceptedCmp4:0,AcceptedCmp5:0,AcceptedCmp1:0,AcceptedCmp2:0,Complain:0,Z_CostContact:3,Z_Revenue:11,Response:0}
+];
+
+// ── Build table ────────────────────────────────────────────────────────
+const colMap = {};
+COLUMNS.forEach(c => colMap[c.name] = c.type);
+
+// Header
+const thead = document.getElementById("tableHead");
+const tr = document.createElement("tr");
+COLUMNS.forEach(c => {
+  const th = document.createElement("th");
+  th.textContent = c.name;
+  th.className = "col-" + c.type;
+  tr.appendChild(th);
+});
+thead.appendChild(tr);
+
+// Body
+const tbody = document.getElementById("tableBody");
+ROWS.forEach(row => {
+  const tr = document.createElement("tr");
+  COLUMNS.forEach(c => {
+    const td = document.createElement("td");
+    const val = row[c.name];
+    if (val === null || val === undefined) {
+      td.textContent = "NULL";
+      td.className = "null-val";
+    } else {
+      td.textContent = typeof val === "number" && c.name === "Income"
+        ? "$" + val.toLocaleString()
+        : val;
+      td.className = "col-" + c.type;
+    }
+    tr.appendChild(td);
+  });
+  tbody.appendChild(tr);
+});
+
+document.getElementById("rowCount").textContent =
+  "Showing 20 sample rows out of 2,240 total  |  Scroll vertically to see more rows, horizontally to see all columns";
+
+// ── Build column dictionary ────────────────────────────────────────────
+const dict = document.getElementById("colDict");
+const badgeClass = { unique: "badge-unique", numerical: "badge-numerical", categorical: "badge-categorical" };
+const badgeLabel = { unique: "Unique", numerical: "Numerical", categorical: "Categorical" };
+
+COLUMNS.forEach(c => {
+  const card = document.createElement("div");
+  card.className = "col-card";
+  card.innerHTML = `
+    <span class="col-badge ${badgeClass[c.type]}">${badgeLabel[c.type]}</span>
+    <div class="col-info">
+      <div class="col-name">${c.name}</div>
+      <div class="col-desc">${c.desc}</div>
+      <div class="col-meta">dtype: ${c.dtype}${c.nulls > 0 ? " &nbsp;|&nbsp; <span style='color:#ef4444'>"+c.nulls+" missing</span>" : " &nbsp;|&nbsp; no missing values"}</div>
+    </div>`;
+  dict.appendChild(card);
+});
+</script>
+
+</body>
+</html>

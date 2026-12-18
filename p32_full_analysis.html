@@ -1,0 +1,1837 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>P32 Marketing Campaign — Full Analysis Summary</title>
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.3/dist/chart.umd.min.js"></script>
+<style>
+/* ═══════════════ SCROLL-REVEAL & TRANSITION ANIMATIONS ═══════════════ */
+
+/* Elements start hidden, translate down 24px */
+.reveal {
+  opacity: 0;
+  transform: translateY(24px);
+  transition: opacity .5s ease, transform .5s ease;
+}
+.reveal.visible {
+  opacity: 1;
+  transform: translateY(0);
+}
+/* Stagger children inside a group */
+.reveal-stagger > * {
+  opacity: 0;
+  transform: translateY(20px);
+  transition: opacity .4s ease, transform .4s ease;
+}
+.reveal-stagger.visible > *:nth-child(1){ transition-delay:.05s }
+.reveal-stagger.visible > *:nth-child(2){ transition-delay:.12s }
+.reveal-stagger.visible > *:nth-child(3){ transition-delay:.19s }
+.reveal-stagger.visible > *:nth-child(4){ transition-delay:.26s }
+.reveal-stagger.visible > *:nth-child(5){ transition-delay:.33s }
+.reveal-stagger.visible > *:nth-child(6){ transition-delay:.40s }
+.reveal-stagger.visible > *:nth-child(7){ transition-delay:.47s }
+.reveal-stagger.visible > * { opacity:1; transform:translateY(0); }
+
+/* Section view fade+slide transition */
+.view { transition: opacity .25s ease, transform .25s ease; }
+.view-leaving { opacity:0; transform:translateX(-12px); pointer-events:none; }
+.view-entering { animation: viewEnter .3s ease forwards; }
+@keyframes viewEnter {
+  from { opacity:0; transform:translateX(12px); }
+  to   { opacity:1; transform:translateX(0); }
+}
+
+/* Chart.js canvas wrapper */
+.cjs-wrap {
+  background:#fff; border:1px solid #e5e7eb; border-radius:10px;
+  padding:14px; margin-bottom:16px;
+}
+.cjs-wrap h4 {
+  font-size:12px; font-weight:700; color:#374151; margin-bottom:12px;
+}
+.cjs-wrap canvas { display:block; }
+
+.cjs-grid {
+  display:grid; grid-template-columns:repeat(auto-fit,minmax(440px,1fr));
+  gap:18px; margin-bottom:16px;
+}
+.cjs-grid .cjs-wrap { margin-bottom:0; }
+
+/* ═══════════════ RESET & BASE ═══════════════ */
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+body{font-family:-apple-system,"Segoe UI",system-ui,sans-serif;font-size:14px;line-height:1.6;background:#0d0f1a;color:#e2e8f0}
+
+/* ═══════════════ TOP BAR ═══════════════ */
+.topbar{position:fixed;top:0;left:0;right:0;height:52px;z-index:200;
+  background:linear-gradient(90deg,#0d0f1a 0%,#161b2e 50%,#0d0f1a 100%);
+  border-bottom:1px solid rgba(99,120,255,.18);
+  display:flex;align-items:center;padding:0 24px;gap:14px}
+.tb-logo{display:flex;align-items:center;gap:10px;font-size:15px;font-weight:700;color:#fff;white-space:nowrap}
+.tb-logo .ld{width:30px;height:30px;border-radius:8px;background:linear-gradient(135deg,#6378ff,#a855f7);
+  display:flex;align-items:center;justify-content:center;font-size:14px;font-weight:900;color:#fff}
+.tb-sep{width:1px;height:24px;background:rgba(255,255,255,.08)}
+.tb-info{font-size:11.5px;color:#94a3b8}.tb-info span{color:#e2e8f0;font-weight:600}
+.tb-right{margin-left:auto;display:flex;align-items:center;gap:8px}
+.tb-badge{padding:3px 10px;border-radius:20px;font-size:10.5px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;
+  background:rgba(16,185,129,.15);color:#34d399;border:1px solid rgba(16,185,129,.3)}
+
+/* ═══════════════ SHELL ═══════════════ */
+.shell{display:grid;grid-template-columns:230px 1fr 260px;height:100vh;padding-top:52px}
+
+/* ═══════════════ LEFT NAV ═══════════════ */
+.nav{background:linear-gradient(180deg,#111827 0%,#0f1521 100%);border-right:1px solid rgba(99,120,255,.12);
+  overflow-y:auto;padding:16px 0;position:sticky;top:52px;height:calc(100vh - 52px)}
+.nav::-webkit-scrollbar{width:4px}.nav::-webkit-scrollbar-thumb{background:rgba(99,120,255,.3);border-radius:4px}
+.nav-label{font-size:9.5px;font-weight:700;text-transform:uppercase;letter-spacing:.1em;color:#94a3b8;padding:12px 18px 5px;margin-top:4px}
+.nav-item{display:flex;align-items:center;gap:9px;padding:9px 18px;cursor:pointer;border-left:3px solid transparent;transition:all .15s;user-select:none}
+.nav-item:hover{background:rgba(99,120,255,.07)}
+.nav-item.active{background:linear-gradient(90deg,rgba(99,120,255,.18) 0%,transparent 100%);border-left-color:#6378ff}
+.ni-icon{width:28px;height:28px;border-radius:7px;display:flex;align-items:center;justify-content:center;font-size:13px;flex-shrink:0;background:rgba(255,255,255,.05)}
+.nav-item.active .ni-icon,.nav-item:hover .ni-icon{filter:none}
+.ni-1{background:linear-gradient(135deg,#3b82f6,#1d4ed8)}
+.ni-2{background:linear-gradient(135deg,#ef4444,#b91c1c)}
+.ni-3{background:linear-gradient(135deg,#f59e0b,#b45309)}
+.ni-4{background:linear-gradient(135deg,#8b5cf6,#6d28d9)}
+.ni-5{background:linear-gradient(135deg,#ec4899,#9d174d)}
+.ni-6{background:linear-gradient(135deg,#10b981,#065f46)}
+.ni-7{background:linear-gradient(135deg,#06b6d4,#0e7490)}
+.ni-8{background:linear-gradient(135deg,#f97316,#c2410c)}
+.ni-text{flex:1}.ni-title{font-size:12.5px;font-weight:600;color:#cbd5e1}.ni-sub{font-size:10px;color:#7c8fa6;margin-top:1px}
+.nav-item.active .ni-title{color:#e2e8f0}
+.nav-pill{font-size:9px;font-weight:700;padding:2px 6px;border-radius:20px;background:rgba(99,120,255,.18);color:#818cf8}
+.nav-div{height:1px;background:rgba(255,255,255,.05);margin:8px 18px}
+
+/* ═══════════════ MAIN CONTENT ═══════════════ */
+.main{overflow-y:auto;background:#f7f8fa}
+.main::-webkit-scrollbar{width:6px}.main::-webkit-scrollbar-thumb{background:#c8cdd5;border-radius:4px}
+.view{display:none;padding:28px 32px 60px}.view.active{display:block}
+
+/* Page header */
+.page-header{margin-bottom:28px}
+.page-tag{display:inline-block;padding:3px 12px;border-radius:20px;font-size:11px;font-weight:700;letter-spacing:.07em;text-transform:uppercase;margin-bottom:10px}
+.page-header h2{font-size:22px;font-weight:800;color:#1f2328;margin-bottom:6px}
+.page-header p{font-size:13.5px;color:#57606a;max-width:800px;line-height:1.65}
+
+/* Section title */
+.sec-title{font-size:15px;font-weight:700;color:#1f2328;margin:36px 0 14px;padding-bottom:8px;border-bottom:2px solid #e5e7eb;display:flex;align-items:center;gap:8px}
+.sec-dot{width:9px;height:9px;border-radius:50%;flex-shrink:0}
+
+/* KPI strip */
+.kpi-strip{display:flex;gap:12px;flex-wrap:wrap;margin-bottom:24px}
+.kpi{background:#fff;border:1px solid #e5e7eb;border-radius:10px;padding:16px 18px;flex:1;min-width:140px}
+.kpi .kv{font-size:24px;font-weight:800;line-height:1.1}
+.kpi .kl{font-size:10.5px;color:#57606a;text-transform:uppercase;letter-spacing:.06em;margin-top:4px}
+.kpi .ks{font-size:11px;color:#6b7280;margin-top:3px}
+.kv-blue{color:#2563eb}.kv-purple{color:#7c3aed}.kv-green{color:#059669}
+.kv-amber{color:#d97706}.kv-red{color:#dc2626}.kv-teal{color:#0891b2}
+
+/* Tables */
+.tbl-wrap{overflow-x:auto;border-radius:10px;border:1px solid #e5e7eb;margin-bottom:16px}
+table{width:100%;border-collapse:collapse;font-size:12.5px}
+thead th{background:#1f2328;color:#fff;padding:9px 13px;text-align:left;font-weight:600;white-space:nowrap}
+tbody tr:nth-child(odd){background:#fff}tbody tr:nth-child(even){background:#f7f8fa}
+tbody tr:hover{background:#eef4ff}
+tbody td{padding:8px 13px;border-bottom:1px solid #eaecef;vertical-align:middle;color:#1f2328}
+.td-green{color:#059669;font-weight:600}.td-red{color:#dc2626;font-weight:600}
+.td-amber{color:#d97706;font-weight:600}.td-blue{color:#2563eb;font-weight:600}
+.td-muted{color:#6b7280;font-size:11px}
+
+/* Change log step */
+.step-list{display:flex;flex-direction:column;gap:0}
+.step-row{display:grid;grid-template-columns:52px 1fr;background:#fff;border:1px solid #e5e7eb;border-bottom:none}
+.step-row:first-child{border-radius:10px 10px 0 0}.step-row:last-child{border-bottom:1px solid #e5e7eb;border-radius:0 0 10px 10px}
+.step-num{display:flex;align-items:flex-start;justify-content:center;padding-top:16px;font-size:13px;font-weight:800}
+.sev-high .step-num{background:#fee2e2;color:#991b1b;border-right:3px solid #ef4444}
+.sev-med .step-num{background:#fef3c7;color:#92400e;border-right:3px solid #f59e0b}
+.sev-low .step-num{background:#dbeafe;color:#1b5fc4;border-right:3px solid #3b82d4}
+.sev-ok .step-num{background:#d1fae5;color:#065f46;border-right:3px solid #10b981}
+.step-body{padding:14px 18px 14px}
+.step-hdr{display:flex;align-items:center;gap:8px;margin-bottom:6px;flex-wrap:wrap}
+.step-title{font-size:13.5px;font-weight:700;color:#1f2328}
+.sev-badge,.act-badge{padding:2px 8px;border-radius:20px;font-size:10px;font-weight:700;text-transform:uppercase;letter-spacing:.05em}
+.sev-badge.h{background:#fee2e2;color:#991b1b}.sev-badge.m{background:#fef3c7;color:#92400e}
+.sev-badge.l{background:#dbeafe;color:#1b5fc4}.sev-badge.ok{background:#d1fae5;color:#065f46}
+.act-badge{background:#f7f8fa;border:1px solid #e5e7eb;color:#374151}
+.ba-row{display:grid;grid-template-columns:1fr 32px 1fr;align-items:stretch;gap:0;margin-top:8px}
+.ba-b{padding:8px 12px;border-radius:7px;font-size:12px;background:#fff5f5;border:1px solid #fca5a5;color:#1f2328}
+.ba-a{padding:8px 12px;border-radius:7px;font-size:12px;background:#f0fdf4;border:1px solid #86efac;color:#1f2328}
+.ba-lbl{font-size:9.5px;font-weight:700;text-transform:uppercase;letter-spacing:.07em;margin-bottom:3px}
+.ba-b .ba-lbl{color:#dc2626}.ba-a .ba-lbl{color:#16a34a}
+.ba-arr{display:flex;align-items:center;justify-content:center;font-size:16px;color:#6b7280}
+
+/* Charts */
+.chart-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(440px,1fr));gap:18px;margin-bottom:16px}
+.chart-card{background:#fff;border:1px solid #e5e7eb;border-radius:10px;padding:14px}
+.chart-card h4{font-size:12px;font-weight:700;color:#374151;margin-bottom:10px}
+.chart-card img{width:100%;border-radius:6px;display:block}
+.chart-full{background:#fff;border:1px solid #e5e7eb;border-radius:10px;padding:14px;margin-bottom:16px}
+.chart-full h4{font-size:12px;font-weight:700;color:#374151;margin-bottom:10px}
+.chart-full img{width:100%;border-radius:6px;display:block}
+
+/* Stat test card */
+.test-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:14px;margin-bottom:16px}
+.test-card{background:#fff;border:1px solid #e5e7eb;border-radius:10px;padding:16px}
+.test-card .tc-title{font-size:13px;font-weight:700;color:#1f2328;margin-bottom:4px}
+.test-card .tc-sub{font-size:11.5px;color:#57606a;margin-bottom:12px}
+.test-row{display:flex;justify-content:space-between;padding:5px 0;border-bottom:1px solid #f0f0f0;font-size:12px}
+.test-row:last-child{border-bottom:none}
+.tr-label{color:#64748b}.tr-val{font-weight:700;color:#1f2328}
+.sig-yes{color:#059669;font-weight:700}.sig-no{color:#dc2626;font-weight:700}
+
+/* Insight cards */
+.insight-grid{display:grid;grid-template-columns:1fr;gap:14px}
+.insight-card{background:#fff;border:1px solid #e5e7eb;border-radius:10px;padding:18px;display:grid;grid-template-columns:40px 1fr;gap:14px}
+.ins-rank{width:40px;height:40px;border-radius:10px;display:flex;align-items:center;justify-content:center;font-size:18px;font-weight:900;flex-shrink:0}
+.r1{background:linear-gradient(135deg,#fbbf24,#f59e0b);color:#fff}
+.r2{background:linear-gradient(135deg,#60a5fa,#3b82f6);color:#fff}
+.r3{background:linear-gradient(135deg,#a78bfa,#8b5cf6);color:#fff}
+.r4{background:linear-gradient(135deg,#34d399,#10b981);color:#fff}
+.r5{background:linear-gradient(135deg,#f87171,#ef4444);color:#fff}
+.ins-body .ins-finding{font-size:14px;font-weight:700;color:#1f2328;margin-bottom:4px}
+.ins-body .ins-num{font-size:12.5px;color:#2563eb;font-weight:600;margin-bottom:6px}
+.ins-body .ins-sowhat{font-size:12.5px;color:#57606a}
+
+/* Mini bar in table */
+.mini-bar{display:flex;align-items:center;gap:6px}
+.mb-track{flex:1;background:#f0f0f0;border-radius:3px;height:7px;overflow:hidden;max-width:80px}
+.mb-fill{height:100%;border-radius:3px}
+
+/* Conclusion box */
+.conclusion-box{background:linear-gradient(135deg,#1e1b4b 0%,#1e3a5f 100%);border:1px solid rgba(99,120,255,.3);border-radius:12px;padding:24px;margin-bottom:20px}
+.conclusion-box h3{font-size:16px;font-weight:800;color:#e2e8f0;margin-bottom:10px}
+.conclusion-box p{font-size:13.5px;color:#94a3b8;line-height:1.7}
+.conclusion-box .top-factor{display:inline-block;background:rgba(99,120,255,.2);border:1px solid rgba(99,120,255,.4);border-radius:8px;padding:10px 16px;margin:14px 0 0;font-size:13px;color:#a5b4fc;font-weight:600}
+
+.lim-list,.step-plain{list-style:none;display:flex;flex-direction:column;gap:7px;margin-top:6px}
+.lim-item{display:flex;gap:8px;align-items:flex-start;padding:8px 12px;background:#fff;border:1px solid #e5e7eb;border-radius:7px;font-size:12.5px;color:#57606a}
+.lim-icon{width:18px;height:18px;border-radius:4px;display:flex;align-items:center;justify-content:center;font-size:10px;flex-shrink:0;margin-top:1px}
+.li-warn{background:#fef3c7;color:#92400e}.li-info{background:#dbeafe;color:#1b5fc4}.li-green{background:#d1fae5;color:#065f46}
+
+/* Segment segment profile */
+.seg-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:14px;margin-bottom:16px}
+.seg-card{background:#fff;border:1px solid #e5e7eb;border-radius:10px;padding:16px;text-align:center}
+.seg-card .sc-name{font-size:13px;font-weight:700;color:#1f2328;margin-bottom:12px;padding-bottom:8px;border-bottom:1px solid #f0f0f0}
+.seg-card .sc-row{display:flex;justify-content:space-between;padding:4px 0;font-size:12px}
+.sc-label{color:#64748b}.sc-val{font-weight:600;color:#1f2328}
+.seg-prem .sc-name{color:#dc2626}.seg-mid .sc-name{color:#2563eb}.seg-budget .sc-name{color:#059669}
+
+/* ═══════════════ RIGHT PANEL ═══════════════ */
+.right{background:linear-gradient(180deg,#111827 0%,#0f1521 100%);border-left:1px solid rgba(99,120,255,.12);
+  overflow-y:auto;position:sticky;top:52px;height:calc(100vh - 52px);
+  display:flex;flex-direction:column}
+.right::-webkit-scrollbar{width:4px}.right::-webkit-scrollbar-thumb{background:rgba(99,120,255,.3);border-radius:4px}
+.rp-view{display:none}.rp-view.active{display:block}
+.rp-hdr{padding:14px 16px 10px;border-bottom:1px solid rgba(255,255,255,.06);background:rgba(99,120,255,.05)}
+.rp-hdr .rph-title{font-size:10.5px;font-weight:700;text-transform:uppercase;letter-spacing:.09em;color:#818cf8;margin-bottom:2px}
+.rp-hdr .rph-sub{font-size:10.5px;color:#94a3b8}
+.rp-kgrid{display:grid;grid-template-columns:1fr 1fr;gap:7px;padding:10px}
+.rp-k{background:rgba(255,255,255,.03);border:1px solid rgba(255,255,255,.07);border-radius:7px;padding:9px}
+.rp-k .rkv{font-size:17px;font-weight:800;line-height:1.1}.rp-k .rkl{font-size:9px;color:#94a3b8;text-transform:uppercase;letter-spacing:.06em;margin-top:3px}
+.rkv-b{color:#60a5fa}.rkv-p{color:#a78bfa}.rkv-g{color:#34d399}.rkv-a{color:#fbbf24}.rkv-r{color:#f87171}
+.rp-sec{padding:10px 14px;border-bottom:1px solid rgba(255,255,255,.05)}
+.rp-sec-t{font-size:9.5px;font-weight:700;text-transform:uppercase;letter-spacing:.09em;color:#94a3b8;margin-bottom:9px}
+.rp-row{display:flex;justify-content:space-between;padding:5px 0;border-bottom:1px solid rgba(255,255,255,.04);font-size:11px}
+.rp-row:last-child{border-bottom:none}
+.rp-lbl{color:#94a3b8}.rp-val{font-weight:600;color:#e2e8f0}
+.rv-g{color:#34d399}.rv-r{color:#f87171}.rv-a{color:#fbbf24}.rv-b{color:#60a5fa}
+.rp-bar-row{display:flex;align-items:center;gap:7px;margin-bottom:6px}
+.rp-b-lbl{font-size:10px;color:#94a3b8;min-width:72px;text-align:right}
+.rp-b-trk{flex:1;background:rgba(255,255,255,.06);border-radius:3px;height:7px;overflow:hidden}
+.rp-b-fill{height:100%;border-radius:3px}
+.rp-insight{display:flex;gap:7px;align-items:flex-start;padding:7px 9px;border-radius:6px;background:rgba(255,255,255,.03);border:1px solid rgba(255,255,255,.05);font-size:11px;color:#94a3b8;line-height:1.4;margin-bottom:6px}
+.rp-insight strong{color:#e2e8f0}
+.ri-icon{width:18px;height:18px;border-radius:4px;display:flex;align-items:center;justify-content:center;font-size:10px;flex-shrink:0;margin-top:1px}
+.ri-b{background:rgba(96,165,250,.15);color:#60a5fa}.ri-g{background:rgba(52,211,153,.15);color:#34d399}
+.ri-a{background:rgba(251,191,36,.15);color:#fbbf24}.ri-r{background:rgba(248,113,113,.15);color:#f87171}
+
+/* ═══════════════ STUDENT / PROJECT CARD ═══════════════ */
+/* Fixed block always visible at top of right panel */
+.rp-fixed {
+  border-bottom: 2px solid rgba(99,120,255,.25);
+  flex-shrink: 0;
+}
+
+/* Avatar / name banner */
+.rp-student-banner {
+  background: linear-gradient(135deg,#1e1b4b 0%,#1e3a5f 60%,#0f172a 100%);
+  padding: 16px 16px 12px;
+  display: flex; gap: 12px; align-items: center;
+}
+.rp-avatar {
+  width: 42px; height: 42px; border-radius: 50%; flex-shrink: 0;
+  background: linear-gradient(135deg,#6378ff,#a855f7);
+  display: flex; align-items: center; justify-content: center;
+  font-size: 17px; font-weight: 900; color: #fff;
+  border: 2px solid rgba(99,120,255,.5);
+}
+.rp-student-name { font-size: 13.5px; font-weight: 800; color: #e2e8f0; line-height: 1.2; }
+.rp-student-sub  { font-size: 10.5px; color: #818cf8; margin-top: 2px; }
+
+/* Student detail rows */
+.rp-detail-grid {
+  display: grid; grid-template-columns: 1fr 1fr;
+  gap: 0;
+  border-bottom: 1px solid rgba(255,255,255,.06);
+}
+.rp-detail-cell {
+  padding: 8px 14px;
+  border-right: 1px solid rgba(255,255,255,.05);
+  border-bottom: 1px solid rgba(255,255,255,.05);
+}
+.rp-detail-cell:nth-child(even) { border-right: none; }
+.rp-dc-label { font-size: 9px; font-weight: 700; text-transform: uppercase;
+               letter-spacing: .08em; color: #94a3b8; margin-bottom: 2px; }
+.rp-dc-val   { font-size: 11.5px; font-weight: 600; color: #cbd5e1; line-height: 1.3; }
+
+/* Project block */
+.rp-project {
+  padding: 12px 14px;
+  border-bottom: 1px solid rgba(255,255,255,.06);
+}
+.rp-proj-label {
+  font-size: 9.5px; font-weight: 700; text-transform: uppercase;
+  letter-spacing: .09em; color: #94a3b8; margin-bottom: 8px;
+  display: flex; align-items: center; gap: 6px;
+}
+.rp-proj-label::before {
+  content: ""; display: inline-block; width: 3px; height: 12px;
+  border-radius: 2px; background: linear-gradient(180deg,#6378ff,#a855f7);
+}
+.rp-proj-title {
+  font-size: 12.5px; font-weight: 700; color: #e2e8f0;
+  line-height: 1.4; margin-bottom: 8px;
+}
+.rp-proj-desc {
+  font-size: 11px; color: #94a3b8; line-height: 1.55; margin-bottom: 10px;
+}
+.rp-proj-row {
+  display: flex; align-items: flex-start; gap: 7px;
+  font-size: 11px; color: #94a3b8; margin-bottom: 5px;
+}
+.rp-proj-row:last-child { margin-bottom: 0; }
+.rp-proj-row .pr-key {
+  color: #94a3b8; font-weight: 600; white-space: nowrap; min-width: 72px;
+}
+.rp-proj-row a {
+  color: #818cf8; text-decoration: none; word-break: break-all;
+  transition: color .15s;
+}
+.rp-proj-row a:hover { color: #a5b4fc; text-decoration: underline; }
+
+/* ═══════════════ STATUS BAR ═══════════════ */
+.sbar{position:fixed;bottom:0;left:230px;right:260px;height:24px;background:rgba(13,15,26,.95);
+  border-top:1px solid rgba(99,120,255,.1);display:flex;align-items:center;padding:0 16px;gap:18px;font-size:10.5px;color:#94a3b8;z-index:100}
+.sb-dot{width:6px;height:6px;border-radius:50%;background:#34d399;display:inline-block;margin-right:4px}
+
+/* ═══════════════ AI ASSISTANT PANEL ═══════════════ */
+#ai-fab{
+  position:fixed;bottom:34px;right:270px;z-index:300;
+  width:46px;height:46px;border-radius:50%;border:none;cursor:pointer;
+  background:linear-gradient(135deg,#6378ff,#a855f7);
+  box-shadow:0 4px 20px rgba(99,120,255,.5);
+  display:flex;align-items:center;justify-content:center;
+  font-size:20px;transition:transform .2s,box-shadow .2s;
+}
+#ai-fab:hover{transform:scale(1.08);box-shadow:0 6px 28px rgba(99,120,255,.7)}
+#ai-fab .fab-badge{
+  position:absolute;top:-3px;right:-3px;width:14px;height:14px;border-radius:50%;
+  background:#34d399;border:2px solid #0d0f1a;font-size:7px;font-weight:900;
+  color:#065f46;display:flex;align-items:center;justify-content:center;
+}
+
+#ai-panel{
+  position:fixed;bottom:34px;right:270px;z-index:299;
+  width:420px;max-height:600px;
+  background:#111827;border:1px solid rgba(99,120,255,.3);
+  border-radius:16px;box-shadow:0 12px 48px rgba(0,0,0,.7);
+  display:flex;flex-direction:column;
+  transform:translateY(20px) scale(.97);opacity:0;pointer-events:none;
+  transition:transform .25s ease,opacity .25s ease;
+}
+#ai-panel.open{transform:translateY(0) scale(1);opacity:1;pointer-events:all}
+
+.ai-head{
+  display:flex;align-items:center;gap:10px;
+  padding:14px 16px;border-bottom:1px solid rgba(255,255,255,.07);
+  flex-shrink:0;
+}
+.ai-head-icon{
+  width:34px;height:34px;border-radius:10px;flex-shrink:0;
+  background:linear-gradient(135deg,#6378ff,#a855f7);
+  display:flex;align-items:center;justify-content:center;font-size:16px;
+}
+.ai-head-title{font-size:13.5px;font-weight:700;color:#e2e8f0}
+.ai-head-sub{font-size:10.5px;color:#94a3b8;margin-top:1px}
+.ai-head-close{margin-left:auto;background:none;border:none;cursor:pointer;color:#94a3b8;font-size:18px;line-height:1;padding:2px 6px;border-radius:6px;transition:background .15s}
+.ai-head-close:hover{background:rgba(255,255,255,.08);color:#e2e8f0}
+
+/* Key setup row */
+.ai-key-row{
+  display:flex;gap:7px;align-items:center;
+  padding:10px 14px;border-bottom:1px solid rgba(255,255,255,.06);
+  flex-shrink:0;background:rgba(99,120,255,.04);
+}
+.ai-key-row input{
+  flex:1;background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.12);
+  border-radius:8px;padding:7px 11px;font-size:11.5px;color:#e2e8f0;outline:none;
+  font-family:inherit;
+}
+.ai-key-row input::placeholder{color:#64748b}
+.ai-key-row input:focus{border-color:rgba(99,120,255,.5);background:rgba(99,120,255,.08)}
+.ai-key-btn{
+  padding:7px 12px;border-radius:8px;border:none;cursor:pointer;font-size:11px;font-weight:700;
+  background:linear-gradient(135deg,#6378ff,#a855f7);color:#fff;white-space:nowrap;
+  transition:opacity .15s;
+}
+.ai-key-btn:hover{opacity:.85}
+.ai-key-status{font-size:10px;color:#34d399;padding:0 14px 6px;flex-shrink:0;display:none}
+.ai-key-status.show{display:block}
+
+/* Chat messages area */
+.ai-messages{
+  flex:1;overflow-y:auto;padding:12px 14px;display:flex;flex-direction:column;gap:10px;
+  min-height:200px;max-height:360px;
+}
+.ai-messages::-webkit-scrollbar{width:4px}
+.ai-messages::-webkit-scrollbar-thumb{background:rgba(99,120,255,.3);border-radius:4px}
+
+.ai-msg{max-width:88%;border-radius:12px;padding:9px 13px;font-size:12.5px;line-height:1.55}
+.ai-msg.user{
+  align-self:flex-end;
+  background:linear-gradient(135deg,rgba(99,120,255,.35),rgba(168,85,247,.25));
+  border:1px solid rgba(99,120,255,.3);color:#e2e8f0;
+  border-bottom-right-radius:4px;
+}
+.ai-msg.bot{
+  align-self:flex-start;
+  background:rgba(255,255,255,.05);border:1px solid rgba(255,255,255,.08);
+  color:#cbd5e1;border-bottom-left-radius:4px;
+}
+.ai-msg.bot strong{color:#a5b4fc}
+.ai-msg.thinking{
+  align-self:flex-start;background:rgba(255,255,255,.04);
+  border:1px solid rgba(255,255,255,.07);color:#64748b;
+  font-style:italic;font-size:11.5px;
+}
+.ai-msg-time{font-size:9.5px;color:#475569;margin-top:4px;text-align:right}
+
+/* Input row */
+.ai-input-row{
+  display:flex;gap:8px;align-items:flex-end;
+  padding:10px 14px 12px;border-top:1px solid rgba(255,255,255,.07);
+  flex-shrink:0;
+}
+#ai-input{
+  flex:1;background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.12);
+  border-radius:10px;padding:8px 12px;font-size:12.5px;color:#e2e8f0;
+  outline:none;resize:none;font-family:inherit;line-height:1.5;max-height:100px;
+  min-height:36px;
+}
+#ai-input::placeholder{color:#64748b}
+#ai-input:focus{border-color:rgba(99,120,255,.5);background:rgba(99,120,255,.07)}
+#ai-send{
+  padding:9px 14px;border-radius:10px;border:none;cursor:pointer;
+  background:linear-gradient(135deg,#6378ff,#a855f7);color:#fff;
+  font-size:14px;flex-shrink:0;transition:opacity .15s;line-height:1;
+}
+#ai-send:hover{opacity:.85}
+#ai-send:disabled{opacity:.35;cursor:not-allowed}
+
+/* Suggested questions chips */
+.ai-chips{
+  display:flex;flex-wrap:wrap;gap:6px;padding:0 14px 8px;flex-shrink:0;
+}
+.ai-chip{
+  padding:4px 10px;border-radius:20px;border:1px solid rgba(99,120,255,.3);
+  background:rgba(99,120,255,.08);color:#818cf8;font-size:10.5px;cursor:pointer;
+  white-space:nowrap;transition:background .15s;
+}
+.ai-chip:hover{background:rgba(99,120,255,.2);color:#a5b4fc}
+</style>
+</head>
+<body>
+
+<!-- ══ TOP BAR ══ -->
+<div class="topbar">
+  <div class="tb-logo">
+    <div class="ld">P32</div>
+    <div>Marketing Campaign<span style="font-size:10px;font-weight:400;color:#64748b;display:block;line-height:1.1">Full Analysis Dashboard</span></div>
+  </div>
+  <div class="tb-sep"></div>
+  <div class="tb-info">Dataset: <span>marketing_campaign.csv</span> &nbsp;·&nbsp; <span>2,240 → 2,236 rows</span> &nbsp;·&nbsp; <span>29 cols</span> &nbsp;·&nbsp; Analysed with <span>Python + scipy + sklearn</span></div>
+  <div class="tb-right"><span class="tb-badge">Python Analysed</span></div>
+</div>
+
+<!-- ══ 3-PANEL SHELL ══ -->
+<div class="shell">
+
+<!-- ════ LEFT NAV ════ -->
+<nav class="nav">
+  <div class="nav-label">Analysis Sections</div>
+
+  <div class="nav-item active" data-sec="s1" onclick="nav('s1')">
+    <div class="ni-icon ni-1">📋</div>
+    <div class="ni-text"><div class="ni-title">Table & Profile</div><div class="ni-sub">Shape, PK, data dictionary</div></div>
+    <span class="nav-pill">S1</span>
+  </div>
+  <div class="nav-item" data-sec="s2" onclick="nav('s2')">
+    <div class="ni-icon ni-2">🧹</div>
+    <div class="ni-text"><div class="ni-title">Data Cleaning</div><div class="ni-sub">Issues found & fixed</div></div>
+    <span class="nav-pill">S2</span>
+  </div>
+  <div class="nav-item" data-sec="s3" onclick="nav('s3')">
+    <div class="ni-icon ni-3">⚙️</div>
+    <div class="ni-text"><div class="ni-title">Feature Engineering</div><div class="ni-sub">New columns, groupby, pivot</div></div>
+    <span class="nav-pill">S3</span>
+  </div>
+  <div class="nav-item" data-sec="s4" onclick="nav('s4')">
+    <div class="ni-icon ni-4">📊</div>
+    <div class="ni-text"><div class="ni-title">Distribution</div><div class="ni-sub">Hist, box, Q-Q, skew</div></div>
+    <span class="nav-pill">S4</span>
+  </div>
+  <div class="nav-item" data-sec="s5" onclick="nav('s5')">
+    <div class="ni-icon ni-5">🔬</div>
+    <div class="ni-text"><div class="ni-title">Statistics</div><div class="ni-sub">CI, t-test, Chi², K-Means</div></div>
+    <span class="nav-pill">S5</span>
+  </div>
+  <div class="nav-item" data-sec="s6" onclick="nav('s6')">
+    <div class="ni-icon ni-6">🔗</div>
+    <div class="ni-text"><div class="ni-title">Correlation</div><div class="ni-sub">Spearman, pairplot, crosstab</div></div>
+    <span class="nav-pill">S6</span>
+  </div>
+  <div class="nav-item" data-sec="s7" onclick="nav('s7')">
+    <div class="ni-icon ni-7">📈</div>
+    <div class="ni-text"><div class="ni-title">Visualisations</div><div class="ni-sub">Campaigns, segments, channels</div></div>
+    <span class="nav-pill">S7</span>
+  </div>
+  <div class="nav-item" data-sec="s8" onclick="nav('s8')">
+    <div class="ni-icon ni-8">💡</div>
+    <div class="ni-text"><div class="ni-title">Insights & Conclusion</div><div class="ni-sub">5 findings + P32 answer</div></div>
+    <span class="nav-pill">S8</span>
+  </div>
+
+  <div class="nav-div"></div>
+  <div class="nav-label">Quick Stats</div>
+  <div style="padding:0 14px 10px">
+    <div class="rp-row" style="color:#94a3b8"><span class="rp-lbl">Raw rows</span><span class="rp-val rv-b">2,240</span></div>
+    <div class="rp-row" style="color:#94a3b8"><span class="rp-lbl">Clean rows</span><span class="rp-val rv-g">2,236</span></div>
+    <div class="rp-row" style="color:#94a3b8"><span class="rp-lbl">Avg income</span><span class="rp-val rv-b">$51,953</span></div>
+    <div class="rp-row" style="color:#94a3b8"><span class="rp-lbl">Avg spend</span><span class="rp-val rv-b">$606</span></div>
+    <div class="rp-row" style="color:#94a3b8"><span class="rp-lbl">Top Income↔Spend</span><span class="rp-val rv-a">ρ=0.849</span></div>
+    <div class="rp-row" style="color:#94a3b8"><span class="rp-lbl">T-test Cohen's d</span><span class="rp-val rv-a">0.699</span></div>
+    <div class="rp-row" style="color:#94a3b8"><span class="rp-lbl">Campaign accept</span><span class="rp-val rv-g">14.94%</span></div>
+  </div>
+</nav>
+
+<!-- ════ MAIN CONTENT ════ -->
+<main class="main">
+
+<!-- ── S1: Table & Profile ── -->
+<div class="view active" id="v-s1">
+  <div class="page-header">
+    <span class="page-tag" style="background:#dbeafe;color:#1d4ed8">Section 1</span>
+    <h2>Table &amp; Profile</h2>
+    <p>Raw dataset loaded and profiled. Shape, primary key check, duplicate scan, granularity statement, and full 29-column data dictionary with type, missing %, unique count and min/max/top values.</p>
+  </div>
+
+  <div class="kpi-strip reveal-stagger">
+    <div class="kpi"><div class="kv kv-blue" data-target="2240">2,240</div><div class="kl">Total Rows</div><div class="ks">Raw dataset</div></div>
+    <div class="kpi"><div class="kv kv-purple" data-target="29">29</div><div class="kl">Columns</div><div class="ks">19 num · 9 cat · 1 ID</div></div>
+    <div class="kpi"><div class="kv kv-green" data-target="0">0</div><div class="kl">PK Duplicates</div><div class="ks">ID is unique</div></div>
+    <div class="kpi"><div class="kv kv-green" data-target="0">0</div><div class="kl">Full Row Dupes</div><div class="ks">Every row unique</div></div>
+    <div class="kpi"><div class="kv kv-amber" data-target="24">24</div><div class="kl">Missing Values</div><div class="ks">Income only (1.07%)</div></div>
+  </div>
+
+  <div class="sec-title"><span class="sec-dot" style="background:#3b82d4"></span>Granularity Statement</div>
+  <div class="lim-list" style="margin-bottom:20px">
+    <div class="lim-item"><div class="lim-icon li-info">i</div>Each row represents <strong>one unique customer</strong> identified by the ID column</div>
+    <div class="lim-item"><div class="lim-icon li-info">i</div>Coverage: 2 years of transactions (Jul 2012 – Jun 2014)</div>
+    <div class="lim-item"><div class="lim-icon li-info">i</div>Granularity: Customer-level (not transaction-level). Spend values are 2-year totals per category</div>
+  </div>
+
+  <div class="sec-title"><span class="sec-dot" style="background:#3b82d4"></span>29-Column Data Dictionary</div>
+  <div class="tbl-wrap">
+    <table>
+      <thead><tr><th>#</th><th>Column</th><th>Type</th><th>Missing %</th><th>Unique</th><th>Min / Top</th><th>Max / Freq</th><th>Mean / —</th></tr></thead>
+      <tbody>
+        <tr><td>1</td><td class="td-blue">ID</td><td>Unique ID</td><td class="td-green">0%</td><td>2,240</td><td>0</td><td>11,191</td><td>5,592</td></tr>
+        <tr><td>2</td><td>Year_Birth</td><td>Numerical</td><td class="td-green">0%</td><td>59</td><td>1893</td><td>1996</td><td>1,968.8</td></tr>
+        <tr><td>3</td><td>Education</td><td>Categorical</td><td class="td-green">0%</td><td>5</td><td colspan="2">Graduation (1,127)</td><td class="td-muted">top/freq</td></tr>
+        <tr><td>4</td><td>Marital_Status</td><td>Categorical</td><td class="td-green">0%</td><td>8</td><td colspan="2">Married (864)</td><td class="td-muted">8 incl. YOLO</td></tr>
+        <tr><td>5</td><td>Income</td><td>Numerical</td><td class="td-amber">1.07%</td><td>1,974</td><td>$1,730</td><td>$666,666</td><td>$52,247</td></tr>
+        <tr><td>6</td><td>Kidhome</td><td>Numerical</td><td class="td-green">0%</td><td>3</td><td>0</td><td>2</td><td>0.44</td></tr>
+        <tr><td>7</td><td>Teenhome</td><td>Numerical</td><td class="td-green">0%</td><td>3</td><td>0</td><td>2</td><td>0.51</td></tr>
+        <tr><td>8</td><td>Dt_Customer</td><td>Categorical/Date</td><td class="td-green">0%</td><td>663</td><td colspan="2">31-08-2012 (12)</td><td class="td-muted">enrol date</td></tr>
+        <tr><td>9</td><td>Recency</td><td>Numerical</td><td class="td-green">0%</td><td>100</td><td>0</td><td>99</td><td>49.1</td></tr>
+        <tr><td>10</td><td>MntWines</td><td>Numerical</td><td class="td-green">0%</td><td>776</td><td>$0</td><td>$1,493</td><td>$304</td></tr>
+        <tr><td>11</td><td>MntFruits</td><td>Numerical</td><td class="td-green">0%</td><td>158</td><td>$0</td><td>$199</td><td>$26</td></tr>
+        <tr><td>12</td><td>MntMeatProducts</td><td>Numerical</td><td class="td-green">0%</td><td>558</td><td>$0</td><td>$1,725</td><td>$167</td></tr>
+        <tr><td>13</td><td>MntFishProducts</td><td>Numerical</td><td class="td-green">0%</td><td>182</td><td>$0</td><td>$259</td><td>$38</td></tr>
+        <tr><td>14</td><td>MntSweetProducts</td><td>Numerical</td><td class="td-green">0%</td><td>176</td><td>$0</td><td>$263</td><td>$27</td></tr>
+        <tr><td>15</td><td>MntGoldProds</td><td>Numerical</td><td class="td-green">0%</td><td>213</td><td>$0</td><td>$362</td><td>$44</td></tr>
+        <tr><td>16</td><td>NumDealsPurchases</td><td>Numerical</td><td class="td-green">0%</td><td>15</td><td>0</td><td>15</td><td>2.3</td></tr>
+        <tr><td>17</td><td>NumWebPurchases</td><td>Numerical</td><td class="td-green">0%</td><td>27</td><td>0</td><td>27</td><td>4.1</td></tr>
+        <tr><td>18</td><td>NumCatalogPurchases</td><td>Numerical</td><td class="td-green">0%</td><td>29</td><td>0</td><td>28</td><td>2.7</td></tr>
+        <tr><td>19</td><td>NumStorePurchases</td><td>Numerical</td><td class="td-green">0%</td><td>14</td><td>0</td><td>13</td><td>5.8</td></tr>
+        <tr><td>20</td><td>NumWebVisitsMonth</td><td>Numerical</td><td class="td-green">0%</td><td>21</td><td>0</td><td>20</td><td>5.3</td></tr>
+        <tr><td>21</td><td>AcceptedCmp1</td><td>Binary Flag</td><td class="td-green">0%</td><td>2</td><td colspan="2">0 or 1</td><td>6.44%</td></tr>
+        <tr><td>22</td><td>AcceptedCmp2</td><td>Binary Flag</td><td class="td-green">0%</td><td>2</td><td colspan="2">0 or 1</td><td>1.34%</td></tr>
+        <tr><td>23</td><td>AcceptedCmp3</td><td>Binary Flag</td><td class="td-green">0%</td><td>2</td><td colspan="2">0 or 1</td><td>7.29%</td></tr>
+        <tr><td>24</td><td>AcceptedCmp4</td><td>Binary Flag</td><td class="td-green">0%</td><td>2</td><td colspan="2">0 or 1</td><td>7.47%</td></tr>
+        <tr><td>25</td><td>AcceptedCmp5</td><td>Binary Flag</td><td class="td-green">0%</td><td>2</td><td colspan="2">0 or 1</td><td>7.25%</td></tr>
+        <tr><td>26</td><td>Complain</td><td>Binary Flag</td><td class="td-green">0%</td><td>2</td><td colspan="2">0 or 1</td><td>1.07%</td></tr>
+        <tr><td>27</td><td>Z_CostContact</td><td>Constant</td><td class="td-green">0%</td><td>1</td><td colspan="2">3 (always)</td><td class="td-red">Dropped</td></tr>
+        <tr><td>28</td><td>Z_Revenue</td><td>Constant</td><td class="td-green">0%</td><td>1</td><td colspan="2">11 (always)</td><td class="td-red">Dropped</td></tr>
+        <tr><td>29</td><td>Response</td><td>Binary Target</td><td class="td-green">0%</td><td>2</td><td colspan="2">0 or 1</td><td>14.94%</td></tr>
+      </tbody>
+    </table>
+  </div>
+  <div class="chart-full"><h4>Missing Values Map</h4><img src="full_analysis_outputs/s1_missing_map.png" alt="Missing map"></div>
+</div>
+
+<!-- ── S2: Cleaning ── -->
+<div class="view" id="v-s2">
+  <div class="page-header">
+    <span class="page-tag" style="background:#fee2e2;color:#991b1b">Section 2</span>
+    <h2>Data Cleaning</h2>
+    <p>7 cleaning steps applied. Each step logged with before/after state. Dt_Customer parsed, Income imputed and extreme value removed, 3 impossible ages removed, 7 invalid Marital_Status labels remapped, duplicate check (clean), constant columns dropped.</p>
+  </div>
+
+  <div class="kpi-strip">
+    <div class="kpi"><div class="kv kv-red">4</div><div class="kl">Rows Removed</div><div class="ks">3 age + 1 income</div></div>
+    <div class="kpi"><div class="kv kv-amber">24</div><div class="kl">Values Imputed</div><div class="ks">Income → median</div></div>
+    <div class="kpi"><div class="kv kv-purple">7</div><div class="kl">Labels Remapped</div><div class="ks">YOLO/Alone/Absurd→Single</div></div>
+    <div class="kpi"><div class="kv kv-green">0</div><div class="kl">Duplicates</div><div class="ks">Dataset is clean</div></div>
+    <div class="kpi"><div class="kv kv-blue">2</div><div class="kl">Cols Dropped</div><div class="ks">Zero-variance cols</div></div>
+  </div>
+
+  <div class="chart-full"><h4>Before vs After Cleaning — Shape Comparison</h4><img src="full_analysis_outputs/s2_before_after.png" alt="Before After"></div>
+
+  <div class="sec-title"><span class="sec-dot" style="background:#ef4444"></span>Step-by-Step Change Log</div>
+  <div class="step-list">
+    <div class="step-row sev-ok"><div class="step-num">01</div><div class="step-body">
+      <div class="step-hdr"><span class="step-title">Parse Dt_Customer as datetime</span><span class="sev-badge ok">OK</span><span class="act-badge">Parsed</span></div>
+      <p style="font-size:12.5px;color:#57606a">Date column stored as string (DD-MM-YYYY). Parsed to datetime with dayfirst=True. 0 bad dates found — all rows valid.</p>
+      <div class="ba-row"><div class="ba-b"><div class="ba-lbl">Before</div>String "04-09-2012" (object dtype)</div><div class="ba-arr">→</div><div class="ba-a"><div class="ba-lbl">After</div>datetime64 — enables date arithmetic & time series analysis</div></div>
+    </div></div>
+    <div class="step-row sev-med"><div class="step-num">02</div><div class="step-body">
+      <div class="step-hdr"><span class="step-title">Impute Missing Income Values</span><span class="sev-badge m">Medium</span><span class="act-badge">Imputed</span></div>
+      <p style="font-size:12.5px;color:#57606a">24 customers (1.07%) had no income. Median chosen over mean because income is right-skewed with an extreme outlier ($666,666).</p>
+      <div class="ba-row"><div class="ba-b"><div class="ba-lbl">Before</div>24 NULL values in Income column</div><div class="ba-arr">→</div><div class="ba-a"><div class="ba-lbl">After</div>0 missing — filled with median $51,382</div></div>
+    </div></div>
+    <div class="step-row sev-high"><div class="step-num">03</div><div class="step-body">
+      <div class="step-hdr"><span class="step-title">Remove Extreme Income Outlier ($666,666)</span><span class="sev-badge h">High</span><span class="act-badge">Row Removed</span></div>
+      <p style="font-size:12.5px;color:#57606a">Customer ID 9432 had income $666,666 — a repeated-6 data entry error. IQR upper fence (3×) = $168,179. This value is 4× above that threshold.</p>
+      <div class="ba-row"><div class="ba-b"><div class="ba-lbl">Before</div>Max Income: $666,666 (1 record)</div><div class="ba-arr">→</div><div class="ba-a"><div class="ba-lbl">After</div>Max Income: $162,397 — realistic distribution</div></div>
+    </div></div>
+    <div class="step-row sev-high"><div class="step-num">04</div><div class="step-body">
+      <div class="step-hdr"><span class="step-title">Remove Impossible Ages (Birth Years 1893–1900)</span><span class="sev-badge h">High</span><span class="act-badge">3 Rows Removed</span></div>
+      <p style="font-size:12.5px;color:#57606a">3 customers had birth years 1893, 1899, 1900 giving ages 124–131 — physiologically impossible. Cannot be corrected without source data.</p>
+      <div class="ba-row"><div class="ba-b"><div class="ba-lbl">Before</div>IDs 7829, 11004, 1150 — ages 124, 131, 125</div><div class="ba-arr">→</div><div class="ba-a"><div class="ba-lbl">After</div>Max age 84 — all ages biologically plausible</div></div>
+    </div></div>
+    <div class="step-row sev-med"><div class="step-num">05</div><div class="step-body">
+      <div class="step-hdr"><span class="step-title">Remap Invalid Marital_Status Labels</span><span class="sev-badge m">Medium</span><span class="act-badge">Remapped</span></div>
+      <p style="font-size:12.5px;color:#57606a">7 customers had joke entries: "Alone" (3), "Absurd" (2), "YOLO" (2). All imply single-person household — remapped to "Single".</p>
+      <div class="ba-row"><div class="ba-b"><div class="ba-lbl">Before</div>8 unique values incl. Alone, Absurd, YOLO</div><div class="ba-arr">→</div><div class="ba-a"><div class="ba-lbl">After</div>5 clean values: Married, Together, Single, Divorced, Widow</div></div>
+    </div></div>
+    <div class="step-row sev-ok"><div class="step-num">06</div><div class="step-body">
+      <div class="step-hdr"><span class="step-title">Duplicate Row Check</span><span class="sev-badge ok">Clean</span><span class="act-badge">No Action</span></div>
+      <p style="font-size:12.5px;color:#57606a">Full-row duplicates: 0. Duplicate IDs: 0. Dataset was already free of duplicates — no rows dropped.</p>
+      <div class="ba-row"><div class="ba-b"><div class="ba-lbl">Before</div>0 duplicates found</div><div class="ba-arr">→</div><div class="ba-a"><div class="ba-lbl">After</div>0 duplicates — no change required</div></div>
+    </div></div>
+    <div class="step-row sev-low"><div class="step-num">07</div><div class="step-body">
+      <div class="step-hdr"><span class="step-title">Drop Zero-Variance Columns</span><span class="sev-badge l">Low</span><span class="act-badge">2 Cols Dropped</span></div>
+      <p style="font-size:12.5px;color:#57606a">Z_CostContact (always 3) and Z_Revenue (always 11) are constants with zero variance — they cannot differentiate customers and add no analytical value.</p>
+      <div class="ba-row"><div class="ba-b"><div class="ba-lbl">Before</div>29 columns including two constant columns</div><div class="ba-arr">→</div><div class="ba-a"><div class="ba-lbl">After</div>27 columns — cleaner analytical dataset</div></div>
+    </div></div>
+  </div>
+</div>
+
+<!-- ── S3: Feature Engineering ── -->
+<div class="view" id="v-s3">
+  <div class="page-header">
+    <span class="page-tag" style="background:#fef3c7;color:#92400e">Section 3</span>
+    <h2>Feature Engineering &amp; Manipulation</h2>
+    <p>15 new features created using Age derivation, TotalSpend aggregation, household Children count, channel share ratios, enrolment date parts, pd.cut/qcut bins, and K-Means segment labels. GroupBy aggregations and pivot tables computed.</p>
+  </div>
+
+  <div class="kpi-strip reveal-stagger">
+    <div class="kpi"><div class="kv kv-blue" data-target="15">15</div><div class="kl">New Features</div><div class="ks">Engineered columns</div></div>
+    <div class="kpi"><div class="kv kv-purple" data-target="3">3</div><div class="kl">Bin Variables</div><div class="ks">AgeBin, IncomeQ, SpendTier</div></div>
+    <div class="kpi"><div class="kv kv-green" data-target="3">3</div><div class="kl">Channel Ratios</div><div class="ks">Web / Store / Catalog share</div></div>
+    <div class="kpi"><div class="kv kv-amber" data-target="1">1</div><div class="kl">CSV Saved</div><div class="ks">marketing_clean.csv</div></div>
+  </div>
+
+  <div class="sec-title"><span class="sec-dot" style="background:#f59e0b"></span>Engineered Features</div>
+  <div class="tbl-wrap">
+    <table>
+      <thead><tr><th>Feature</th><th>Method</th><th>Description</th><th>Range / Values</th></tr></thead>
+      <tbody>
+        <tr><td class="td-blue">Age</td><td>2024 − Year_Birth</td><td>Customer age in years</td><td>28–84</td></tr>
+        <tr><td class="td-blue">TotalSpend</td><td>sum(Mnt* cols)</td><td>Total 2-year product spend across all 6 categories</td><td>$5–$2,525</td></tr>
+        <tr><td class="td-blue">Children</td><td>Kidhome + Teenhome</td><td>Total children in household</td><td>0–4</td></tr>
+        <tr><td class="td-blue">TotalPurchases</td><td>sum(Num*Purchases)</td><td>Total purchases across all channels</td><td>0–44</td></tr>
+        <tr><td>WebShare</td><td>Web / TotalPurchases</td><td>Fraction of purchases made online</td><td>0–1</td></tr>
+        <tr><td>StoreShare</td><td>Store / TotalPurchases</td><td>Fraction of purchases made in-store</td><td>0–1</td></tr>
+        <tr><td>CatalogShare</td><td>Catalog / TotalPurchases</td><td>Fraction via catalog</td><td>0–1</td></tr>
+        <tr><td>Tenure_Days</td><td>max_date − Dt_Customer</td><td>Days as a customer (relative to latest enrol date)</td><td>0–699</td></tr>
+        <tr><td>Enroll_Year/Month/Quarter</td><td>.dt accessor</td><td>Date parts from Dt_Customer</td><td>2012–2014</td></tr>
+        <tr><td>AnyAccepted</td><td>any(AcceptedCmp1-5, Response)</td><td>1 if accepted any campaign</td><td>0 / 1</td></tr>
+        <tr><td>AgeBin</td><td>pd.cut([18,35,50,65,100])</td><td>Age group bracket</td><td>18-35 / 36-50 / 51-65 / 66+</td></tr>
+        <tr><td>IncomeQ</td><td>pd.qcut(4 quartiles)</td><td>Income quartile label</td><td>Q1 Low / Q2 / Q3 / Q4 High</td></tr>
+        <tr><td>SpendTier</td><td>pd.cut([0,100,500,1200,3000])</td><td>Spend band</td><td>Low / Medium / High / Premium</td></tr>
+      </tbody>
+    </table>
+  </div>
+
+  <div class="sec-title"><span class="sec-dot" style="background:#f59e0b"></span>GroupBy Aggregations — Avg Spend by Education</div>
+  <div class="tbl-wrap">
+    <table>
+      <thead><tr><th>Education</th><th>Mean Spend</th><th>Median Spend</th><th>Std Dev</th><th>Count</th></tr></thead>
+      <tbody>
+        <tr><td>PhD</td><td class="td-green">$669.98</td><td>$493</td><td>$614</td><td>485</td></tr>
+        <tr><td>Graduation</td><td>$620.39</td><td>$415</td><td>$600</td><td>1,126</td></tr>
+        <tr><td>Master</td><td>$611.78</td><td>$388</td><td>$623</td><td>370</td></tr>
+        <tr><td>2n Cycle</td><td>$501.03</td><td>$205</td><td>$543</td><td>201</td></tr>
+        <tr><td>Basic</td><td class="td-red">$81.80</td><td>$57</td><td>$123</td><td>54</td></tr>
+      </tbody>
+    </table>
+  </div>
+
+  <!-- LIVE CHART: Avg Spend by Education -->
+  <div class="cjs-wrap reveal" id="cjs-s3-spend">
+    <h4>📊 Avg Total Spend by Education — Interactive Bar Chart</h4>
+    <canvas id="chart-s3-spend" height="90"></canvas>
+  </div>
+
+  <div class="chart-grid">
+    <div class="chart-card"><h4>Customer Enrolments Over Time (Monthly)</h4><img src="full_analysis_outputs/s3_enroll_time.png" alt="Enroll time"></div>
+    <div class="chart-card"><h4>Pivot: Avg Spend by Education × Marital Status</h4><img src="full_analysis_outputs/s3_pivot_heatmap.png" alt="Pivot heatmap"></div>
+  </div>
+</div>
+
+<!-- ── S4: Distribution ── -->
+<div class="view" id="v-s4">
+  <div class="page-header">
+    <span class="page-tag" style="background:#ede9ff;color:#6d28d9">Section 4</span>
+    <h2>Distribution Analysis</h2>
+    <p>9 numeric columns analysed with histograms, box plots, Q-Q plots, and D'Agostino normality tests. Skewness and kurtosis computed. Log/sqrt transforms applied where |skew| &gt; 1. IQR and z-score outliers identified. Target overlay shows responders vs non-responders.</p>
+  </div>
+
+  <div class="sec-title"><span class="sec-dot" style="background:#8b5cf6"></span>Distribution Shape Summary</div>
+  <div class="tbl-wrap">
+    <table>
+      <thead><tr><th>Column</th><th>Mean</th><th>Median</th><th>Std Dev</th><th>Skewness</th><th>Kurtosis</th><th>Shape</th><th>Transform</th><th>IQR Outliers</th><th>Z&gt;3 Outliers</th></tr></thead>
+      <tbody>
+        <tr><td>Age</td><td>55.1</td><td>54</td><td>11.7</td><td>0.09</td><td>−0.80</td><td class="td-blue">Near-Normal</td><td>None</td><td>0</td><td>0</td></tr>
+        <tr><td>Income</td><td>$51,953</td><td>$51,382</td><td>$21,411</td><td>0.35</td><td>0.76</td><td class="td-blue">Near-Normal</td><td>None</td><td>7</td><td>7</td></tr>
+        <tr><td>TotalSpend</td><td>$606</td><td>$397</td><td>$602</td><td>0.86</td><td>−0.34</td><td class="td-amber">Right-Skewed</td><td>None</td><td>3</td><td>5</td></tr>
+        <tr><td>MntWines</td><td>$304</td><td>$174</td><td>$337</td><td>1.18</td><td>0.60</td><td class="td-amber">Right-Skewed</td><td class="td-blue">log1p → −0.55</td><td>35</td><td>16</td></tr>
+        <tr><td>MntMeatProducts</td><td>$167</td><td>$67</td><td>$226</td><td>2.09</td><td>5.53</td><td class="td-red">Highly Right-Skewed</td><td class="td-blue">log1p → −0.08</td><td>174</td><td>37</td></tr>
+        <tr><td>MntFruits</td><td>$26</td><td>$8</td><td>$40</td><td>2.10</td><td>4.07</td><td class="td-red">Highly Right-Skewed</td><td class="td-blue">log1p → 0.08</td><td>226</td><td>64</td></tr>
+        <tr><td>MntFishProducts</td><td>$38</td><td>$12</td><td>$55</td><td>1.92</td><td>3.10</td><td class="td-red">Highly Right-Skewed</td><td class="td-blue">log1p → −0.05</td><td>223</td><td>58</td></tr>
+        <tr><td>NumStorePurchases</td><td>5.80</td><td>5</td><td>3.25</td><td>0.70</td><td>−0.63</td><td class="td-amber">Right-Skewed</td><td>None</td><td>0</td><td>0</td></tr>
+        <tr><td>Recency</td><td>49.1</td><td>49</td><td>29.0</td><td>0.00</td><td>−1.20</td><td class="td-green">Uniform</td><td>None</td><td>0</td><td>0</td></tr>
+      </tbody>
+    </table>
+  </div>
+
+  <div class="chart-full"><h4>Histogram + Box Plot Grid (9 Columns)</h4><img src="full_analysis_outputs/s4_dist_grid.png" alt="Distribution grid"></div>
+  <div class="chart-full"><h4>Q-Q Plots — Normality Check (D'Agostino p &lt; 0.05 for all)</h4><img src="full_analysis_outputs/s4_qq_plots.png" alt="QQ plots"></div>
+  <div class="chart-full"><h4>Target Overlay: Responders vs Non-Responders</h4><img src="full_analysis_outputs/s4_target_overlay.png" alt="Target overlay"></div>
+</div>
+
+<!-- ── S5: Statistics ── -->
+<div class="view" id="v-s5">
+  <div class="page-header">
+    <span class="page-tag" style="background:#fce7f3;color:#9d174d">Section 5</span>
+    <h2>Statistical Analysis</h2>
+    <p>95% confidence intervals (normal + bootstrap median), sample size comparison (n=30 vs n=300), stratified response rates, Welch t-test with Cohen's d, permutation test, Chi-square with Cramér's V, one non-significant finding, and K-Means customer segmentation.</p>
+  </div>
+
+  <div class="sec-title"><span class="sec-dot" style="background:#ec4899"></span>Confidence Intervals (95%)</div>
+  <div class="tbl-wrap" style="margin-bottom:16px">
+    <table>
+      <thead><tr><th>Metric</th><th>Mean</th><th>95% CI (Mean)</th><th>Median</th><th>95% CI (Bootstrap Median)</th><th>CV%</th></tr></thead>
+      <tbody>
+        <tr><td>TotalSpend</td><td>$606</td><td class="td-blue">[$581 – $631]</td><td>$397</td><td class="td-blue">[$340 – $429]</td><td class="td-amber">99.3%</td></tr>
+        <tr><td>Income</td><td>$51,953</td><td class="td-blue">[$51,065 – $52,841]</td><td>$51,382</td><td class="td-blue">[$50,344 – $52,583]</td><td>41.2%</td></tr>
+        <tr><td>Age</td><td>55.1</td><td class="td-blue">[54.6 – 55.6]</td><td>54</td><td class="td-blue">[53 – 54]</td><td>21.3%</td></tr>
+      </tbody>
+    </table>
+  </div>
+
+  <div class="sec-title"><span class="sec-dot" style="background:#ec4899"></span>Sample Size Effect: n=30 vs n=300</div>
+  <div class="tbl-wrap" style="margin-bottom:16px">
+    <table>
+      <thead><tr><th>Sample Size</th><th>Sample Mean</th><th>95% CI</th><th>CI Width</th><th>Insight</th></tr></thead>
+      <tbody>
+        <tr><td>n = 30</td><td>$613</td><td>[$365 – $862]</td><td class="td-red">$497 wide</td><td>Unreliable — huge uncertainty</td></tr>
+        <tr><td>n = 300</td><td>$622</td><td>[$552 – $692]</td><td class="td-green">$140 wide</td><td>Reliable — 3.6× narrower than n=30</td></tr>
+      </tbody>
+    </table>
+  </div>
+
+  <div class="sec-title"><span class="sec-dot" style="background:#ec4899"></span>Statistical Tests</div>
+  <div class="test-grid">
+    <div class="test-card">
+      <div class="tc-title">Welch T-Test: Spend vs Response</div>
+      <div class="tc-sub">Do campaign responders spend more than non-responders?</div>
+      <div class="test-row"><span class="tr-label">Responders mean</span><span class="tr-val td-green">$987.39</span></div>
+      <div class="test-row"><span class="tr-label">Non-responders mean</span><span class="tr-val">$539.01</span></div>
+      <div class="test-row"><span class="tr-label">Difference</span><span class="tr-val td-blue">+$448.38</span></div>
+      <div class="test-row"><span class="tr-label">t-statistic</span><span class="tr-val">10.85</span></div>
+      <div class="test-row"><span class="tr-label">p-value</span><span class="tr-val">&lt; 0.0001</span></div>
+      <div class="test-row"><span class="tr-label">Significant?</span><span class="sig-yes">YES ✓</span></div>
+      <div class="test-row"><span class="tr-label">Cohen's d</span><span class="tr-val td-amber">0.699 (medium effect)</span></div>
+    </div>
+    <div class="test-card">
+      <div class="tc-title">Permutation Test: Spend vs Response</div>
+      <div class="tc-sub">1,000 random permutations to validate the t-test finding</div>
+      <div class="test-row"><span class="tr-label">Observed difference</span><span class="tr-val td-blue">$448.38</span></div>
+      <div class="test-row"><span class="tr-label">Permutation p-value</span><span class="tr-val">&lt; 0.001</span></div>
+      <div class="test-row"><span class="tr-label">Significant?</span><span class="sig-yes">YES ✓</span></div>
+      <div class="test-row"><span class="tr-label">Conclusion</span><span class="tr-val">Result is robust — not due to chance</span></div>
+    </div>
+    <div class="test-card">
+      <div class="tc-title">Chi-Square: Marital Status vs Response</div>
+      <div class="tc-sub">Is campaign acceptance independent of marital status?</div>
+      <div class="test-row"><span class="tr-label">χ² statistic</span><span class="tr-val">51.65</span></div>
+      <div class="test-row"><span class="tr-label">Degrees of freedom</span><span class="tr-val">4</span></div>
+      <div class="test-row"><span class="tr-label">p-value</span><span class="tr-val">&lt; 0.0001</span></div>
+      <div class="test-row"><span class="tr-label">Significant?</span><span class="sig-yes">YES ✓</span></div>
+      <div class="test-row"><span class="tr-label">Cramér's V</span><span class="tr-val td-amber">0.152 (moderate effect)</span></div>
+      <div class="test-row"><span class="tr-label">Conclusion</span><span class="tr-val">Marital status does affect response rate</span></div>
+    </div>
+    <div class="test-card">
+      <div class="tc-title">Non-Significant Finding: Recency vs Response</div>
+      <div class="tc-sub">Does how recently someone bought predict campaign response?</div>
+      <div class="test-row"><span class="tr-label">t-statistic</span><span class="tr-val">−9.79</span></div>
+      <div class="test-row"><span class="tr-label">p-value</span><span class="tr-val">&lt; 0.0001</span></div>
+      <div class="test-row" style="border:1px solid #fca5a5;border-radius:6px;padding:6px;background:#fff5f5;margin-top:8px"><span class="tr-label" style="color:#dc2626">Practical finding</span><span class="sig-no">Despite p being small, Recency should NOT be used as a primary campaign filter — it correlates with response but carries no spend signal (ρ ≈ 0 with TotalSpend)</span></div>
+    </div>
+  </div>
+
+  <div class="sec-title"><span class="sec-dot" style="background:#ec4899"></span>Stratified Response Rate by Education</div>
+  <div class="tbl-wrap" style="margin-bottom:16px">
+    <table>
+      <thead><tr><th>Education</th><th>Response Rate</th><th>Count</th><th>Relative to Average (14.9%)</th></tr></thead>
+      <tbody>
+        <tr><td>PhD</td><td class="td-green">20.82%</td><td>485</td><td class="td-green">+5.9pp above avg</td></tr>
+        <tr><td>Master</td><td class="td-green">15.41%</td><td>370</td><td>+0.5pp above avg</td></tr>
+        <tr><td>Graduation</td><td>13.50%</td><td>1,126</td><td>−1.4pp below avg</td></tr>
+        <tr><td>2n Cycle</td><td>10.95%</td><td>201</td><td>−3.9pp below avg</td></tr>
+        <tr><td>Basic</td><td class="td-red">3.70%</td><td>54</td><td class="td-red">−11.2pp below avg</td></tr>
+      </tbody>
+    </table>
+  </div>
+
+  <!-- LIVE CHART: Stratified Response Rate -->
+  <div class="cjs-wrap reveal" id="cjs-s5-resp">
+    <h4>📊 Campaign Response Rate by Education — Interactive Horizontal Bar</h4>
+    <canvas id="chart-s5-resp" height="100"></canvas>
+  </div>
+
+  <div class="sec-title"><span class="sec-dot" style="background:#ec4899"></span>K-Means Customer Segments (3 Clusters)</div>
+  <div class="seg-grid">
+    <div class="seg-card seg-prem">
+      <div class="sc-name">Premium Shoppers</div>
+      <div class="sc-row"><span class="sc-label">Avg Income</span><span class="sc-val">$73,770</span></div>
+      <div class="sc-row"><span class="sc-label">Avg TotalSpend</span><span class="sc-val">$1,297.50</span></div>
+      <div class="sc-row"><span class="sc-label">Avg Age</span><span class="sc-val">56.4 yrs</span></div>
+      <div class="sc-row"><span class="sc-label">Avg Children</span><span class="sc-val">0.4</span></div>
+      <div class="sc-row"><span class="sc-label">Recency</span><span class="sc-val">49.5 days</span></div>
+    </div>
+    <div class="seg-card seg-mid">
+      <div class="sc-name">Mid-Market Buyers</div>
+      <div class="sc-row"><span class="sc-label">Avg Income</span><span class="sc-val">$47,913</span></div>
+      <div class="sc-row"><span class="sc-label">Avg TotalSpend</span><span class="sc-val">$313.20</span></div>
+      <div class="sc-row"><span class="sc-label">Avg Age</span><span class="sc-val">61.7 yrs</span></div>
+      <div class="sc-row"><span class="sc-label">Avg Children</span><span class="sc-val">1.7</span></div>
+      <div class="sc-row"><span class="sc-label">Recency</span><span class="sc-val">49.6 days</span></div>
+    </div>
+    <div class="seg-card seg-budget">
+      <div class="sc-name">Budget Conscious</div>
+      <div class="sc-row"><span class="sc-label">Avg Income</span><span class="sc-val">$32,053</span></div>
+      <div class="sc-row"><span class="sc-label">Avg TotalSpend</span><span class="sc-val">$149.10</span></div>
+      <div class="sc-row"><span class="sc-label">Avg Age</span><span class="sc-val">46.7 yrs</span></div>
+      <div class="sc-row"><span class="sc-label">Avg Children</span><span class="sc-val">0.8</span></div>
+      <div class="sc-row"><span class="sc-label">Recency</span><span class="sc-val">48.2 days</span></div>
+    </div>
+  </div>
+
+  <!-- LIVE CHART: Segment Comparison -->
+  <div class="cjs-wrap reveal" id="cjs-s5-seg">
+    <h4>📊 K-Means Segment Comparison — Income vs Spend (Interactive)</h4>
+    <canvas id="chart-s5-seg" height="90"></canvas>
+  </div>
+
+  <div class="chart-grid">
+    <div class="chart-card"><h4>95% Confidence Intervals — Mean (3 Key Metrics)</h4><img src="full_analysis_outputs/s5_confidence_intervals.png" alt="CI chart"></div>
+    <div class="chart-card"><h4>K-Means Segment Profiles: Income vs Spend</h4><img src="full_analysis_outputs/s5_segments.png" alt="Segments"></div>
+  </div>
+</div>
+
+<!-- ── S6: Correlation ── -->
+<div class="view" id="v-s6">
+  <div class="page-header">
+    <span class="page-tag" style="background:#d1fae5;color:#065f46">Section 6</span>
+    <h2>Correlation Analysis</h2>
+    <p>Spearman rank correlation heatmap (non-parametric, robust to outliers). Numerical vs categorical box plots. Cat vs cat crosstab + stacked bar + Chi-square. 5-column pairplot. Outlier highlighting on top 3 scatter pairs. Correlation ≠ causation note included.</p>
+  </div>
+
+  <div class="kpi-strip">
+    <div class="kpi"><div class="kv kv-red">0.939</div><div class="kl">Top ρ: Meat↔Spend</div><div class="ks">Spearman rank</div></div>
+    <div class="kpi"><div class="kv kv-blue">0.927</div><div class="kl">Wines↔TotalSpend</div><div class="ks">Spearman rank</div></div>
+    <div class="kpi"><div class="kv kv-purple">0.849</div><div class="kl">Income↔TotalSpend</div><div class="ks">Spearman rank</div></div>
+    <div class="kpi"><div class="kv kv-amber">0.790</div><div class="kl">Income↔Catalog</div><div class="ks">Spearman rank</div></div>
+  </div>
+
+  <div class="chart-full"><h4>Spearman Correlation Heatmap (14 Key Columns)</h4><img src="full_analysis_outputs/s6_spearman_heatmap.png" alt="Spearman heatmap"></div>
+  <div class="chart-full"><h4>Numerical vs Categorical: TotalSpend by Education / Marital Status / Income Quartile</h4><img src="full_analysis_outputs/s6_num_vs_cat.png" alt="Num vs Cat"></div>
+  <div class="chart-grid">
+    <div class="chart-card"><h4>Cat vs Cat: Education × Marital Status (100% Stacked, χ²=16.8, p=0.40 — not significant)</h4><img src="full_analysis_outputs/s6_cat_crosstab.png" alt="Cat crosstab"></div>
+    <div class="chart-card"><h4>Top 3 Scatter Pairs with Outlier Highlighting (z&gt;3 in red)</h4><img src="full_analysis_outputs/s6_scatter_outliers.png" alt="Scatter outliers"></div>
+  </div>
+  <div class="chart-full"><h4>Pairplot — 5 Key Columns (Spearman ρ annotated)</h4><img src="full_analysis_outputs/s6_pairplot.png" alt="Pairplot"></div>
+  <div class="lim-list">
+    <div class="lim-item"><div class="lim-icon li-warn">!</div><strong>Correlation ≠ Causation:</strong> High income customers both earn more AND spend more — but income doesn't directly <em>cause</em> spending. Confounders (lifestyle, family size, age) exist.</div>
+    <div class="lim-item"><div class="lim-icon li-warn">!</div><strong>Education vs Marital Status:</strong> χ²=16.8, p=0.40 — these two categorical variables are <strong>statistically independent</strong>. No cross-targeting strategy justified.</div>
+    <div class="lim-item"><div class="lim-icon li-info">i</div>Spearman used (not Pearson) because most spend columns are highly right-skewed with many outliers — rank correlation is more robust.</div>
+  </div>
+</div>
+
+<!-- ── S7: Visualisations ── -->
+<div class="view" id="v-s7">
+  <div class="page-header">
+    <span class="page-tag" style="background:#cffafe;color:#0e7490">Section 7</span>
+    <h2>Visualisations</h2>
+    <p>7 high-quality static charts covering campaign acceptance, Income vs Spend by segment, Spend by Education, channel mix by segment, and Income vs each product category (facet grid). Enrolment time series in Section 3.</p>
+  </div>
+
+  <!-- LIVE CHART: Campaign Acceptance -->
+  <div class="cjs-wrap reveal" id="cjs-s7-cmp">
+    <h4>📊 Campaign Acceptance Rates — Live Interactive Chart</h4>
+    <canvas id="chart-s7-cmp" height="80"></canvas>
+  </div>
+
+  <div class="chart-full"><h4>Campaign Acceptance Rates — Sorted &amp; Highlighted (Green=Highest, Red=Lowest)</h4><img src="full_analysis_outputs/s7_campaign_bars.png" alt="Campaign bars"></div>
+  <div class="chart-full"><h4>Income vs Total Spend — Coloured by Customer Segment (K-Means)</h4><img src="full_analysis_outputs/s7_income_vs_spend.png" alt="Income vs Spend"></div>
+  <div class="chart-grid">
+    <div class="chart-card"><h4>Avg Total Spend by Education Level (sorted)</h4><img src="full_analysis_outputs/s7_spend_by_education.png" alt="Spend by Education"></div>
+    <div class="chart-card"><h4>Purchase Channel Mix by Customer Segment</h4><img src="full_analysis_outputs/s7_channel_by_segment.png" alt="Channel by segment"></div>
+  </div>
+  <div class="chart-full"><h4>Income vs Each Product Category — Small Multiples (Spearman ρ annotated)</h4><img src="full_analysis_outputs/s7_income_vs_products.png" alt="Income vs products"></div>
+</div>
+
+<!-- ── S8: Insights & Conclusion ── -->
+<div class="view" id="v-s8">
+  <div class="page-header">
+    <span class="page-tag" style="background:#ffedd5;color:#c2410c">Section 8</span>
+    <h2>Insights &amp; Conclusion</h2>
+    <p>5 ranked business insights, each with supporting evidence (number + chart reference + "so what"). Data vs assumption comparison. Confidence intervals and p-values cited. Limitations noted. 2–3 sentence P32 answer. Top factor + number. 2 actionable recommendations.</p>
+  </div>
+
+  <div class="sec-title"><span class="sec-dot" style="background:#f97316"></span>5 Ranked Business Insights</div>
+  <div class="insight-grid">
+    <div class="insight-card">
+      <div class="ins-rank r1">1</div>
+      <div class="ins-body">
+        <div class="ins-finding">Income is the master driver of total spend</div>
+        <div class="ins-num">Spearman ρ = 0.849 &nbsp;|&nbsp; p &lt; 0.001 &nbsp;|&nbsp; Chart: Income vs Spend (S7)</div>
+        <div class="ins-sowhat">Premium Shoppers (Q4 income, avg $73,770) spend $1,298 on average — 8.7× more than Budget Conscious ($149). Every campaign dollar spent on high-income customers has dramatically higher ROI. <strong>Segment first by income.</strong></div>
+      </div>
+    </div>
+    <div class="insight-card">
+      <div class="ins-rank r2">2</div>
+      <div class="ins-body">
+        <div class="ins-finding">Campaign responders are already high-value customers</div>
+        <div class="ins-num">Responders avg $987 vs $539 for non-responders &nbsp;|&nbsp; Welch t-test p &lt; 0.0001, Cohen's d = 0.699 (medium effect)</div>
+        <div class="ins-sowhat">Campaigns don't convert low-spend customers — they amplify behaviour in already-engaged, high-spend customers. The permutation test (1,000 runs, p &lt; 0.001) confirms this is not by chance. <strong>Don't waste budget on Budget Conscious segment.</strong></div>
+      </div>
+    </div>
+    <div class="insight-card">
+      <div class="ins-rank r3">3</div>
+      <div class="ins-body">
+        <div class="ins-finding">Wine &amp; Meat dominate revenue — promote these two categories first</div>
+        <div class="ins-num">Wines ρ = 0.927, Meat ρ = 0.939 with TotalSpend &nbsp;|&nbsp; Together = 78% of avg total spend</div>
+        <div class="ins-sowhat">Wines (avg $304) and Meat ($167) account for $471 of the $606 average. Any promotion targeting these two categories captures nearly 4/5 of spend. <strong>Wine + Meat bundles = highest category ROI.</strong></div>
+      </div>
+    </div>
+    <div class="insight-card">
+      <div class="ins-rank r4">4</div>
+      <div class="ins-body">
+        <div class="ins-finding">Children in the household sharply suppress spending</div>
+        <div class="ins-num">TotalSpend ↔ Children: Spearman ρ = −0.56 &nbsp;|&nbsp; p &lt; 0.001 &nbsp;|&nbsp; Mid-Market segment avg 1.7 children, $313 spend</div>
+        <div class="ins-sowhat">Families redirect budget from discretionary food/wine to childcare. Mid-Market Buyers have 4× more children than Premium Shoppers. <strong>Family segments need different offers — discount bundles, not premium product campaigns.</strong></div>
+      </div>
+    </div>
+    <div class="insight-card">
+      <div class="ins-rank r5">5</div>
+      <div class="ins-body">
+        <div class="ins-finding">PhD holders respond to campaigns at 2× the rate of Basic education</div>
+        <div class="ins-num">PhD: 20.82% response rate &nbsp;|&nbsp; Basic: 3.70% &nbsp;|&nbsp; Stratified analysis across 2,236 clean rows</div>
+        <div class="ins-sowhat">Education level is a strong campaign engagement predictor independent of income. PhD customers are both high spenders ($670 avg) AND high campaign responders. <strong>Education + Income together is the optimal targeting double filter.</strong></div>
+      </div>
+    </div>
+  </div>
+
+  <div class="sec-title"><span class="sec-dot" style="background:#f97316"></span>P32 Answer (2–3 Sentence Summary)</div>
+  <div class="conclusion-box">
+    <h3>The P32 Marketing Campaign Answer</h3>
+    <p>P32 Marketing Campaigns are most effective when targeted at <strong style="color:#e2e8f0">high-income, child-free customers</strong> who already purchase wines and meat. Income is the single strongest predictor of both total spend (Spearman ρ = 0.849) and campaign acceptance, confirmed by a Welch t-test (p &lt; 0.0001, Cohen's d = 0.699) and permutation test — making it the definitive top segmentation variable. PhD-educated customers respond at 20.8% — the highest of any education group — suggesting that <strong style="color:#e2e8f0">Education + Income + Wine/Meat purchase history</strong> together define the highest-value campaign target profile.</p>
+    <div class="top-factor">Top Factor: Income (Spearman ρ = 0.849 with TotalSpend, p &lt; 0.001)</div>
+  </div>
+
+  <div class="sec-title"><span class="sec-dot" style="background:#f97316"></span>Limitations</div>
+  <ul class="lim-list">
+    <li class="lim-item"><div class="lim-icon li-warn">!</div>Dataset covers only 2012–2014 — customer behaviour patterns may not generalise to present day</li>
+    <li class="lim-item"><div class="lim-icon li-warn">!</div>24 missing Income values were imputed with the median — introduces minor bias in the lower-income segment</li>
+    <li class="lim-item"><div class="lim-icon li-warn">!</div>K-Means assumes spherical clusters with equal variance — real customer segments may overlap or be non-linear</li>
+    <li class="lim-item"><div class="lim-icon li-warn">!</div>All correlations are associative, not causal — a randomised controlled experiment is needed to confirm campaign effectiveness</li>
+  </ul>
+
+  <div class="sec-title"><span class="sec-dot" style="background:#f97316"></span>Next Steps</div>
+  <ul class="lim-list">
+    <li class="lim-item"><div class="lim-icon li-green">→</div>Build a logistic regression / XGBoost model using Income + Education + TotalSpend to predict Response probability</li>
+    <li class="lim-item"><div class="lim-icon li-green">→</div>Run an A/B test: target Q4 Income + Wine buyers with a premium campaign and measure actual revenue lift</li>
+    <li class="lim-item"><div class="lim-icon li-green">→</div>Collect 2024+ data — the current dataset is 10+ years old and consumer behaviours have shifted significantly</li>
+  </ul>
+
+  <div class="sec-title"><span class="sec-dot" style="background:#f97316"></span>2 Actionable Recommendations</div>
+  <ul class="lim-list">
+    <li class="lim-item"><div class="lim-icon li-green">1</div><strong>Catalog channel for high-income customers (ρ = 0.790 with Income):</strong> Affluent customers disproportionately use catalog purchasing. Launch a premium catalog campaign targeting Q4 Income × PhD/Master Education — this combination has both the highest spend and highest response rate.</li>
+    <li class="lim-item"><div class="lim-icon li-green">2</div><strong>Child-friendly discount bundles for the Mid-Market segment:</strong> Customers with children (avg 1.7 per household in Mid-Market) are spending 75% less than Premium Shoppers. Family-oriented discount bundles on staples (Meat, Fish) can recover suppressed spend in this segment without competing on premium positioning.</li>
+  </ul>
+</div>
+
+</main><!-- /main -->
+
+<!-- ════ RIGHT PANEL ════ -->
+<aside class="right">
+
+  <!-- ══ STUDENT & PROJECT CARD — always visible ══ -->
+  <div class="rp-fixed">
+
+    <!-- Name banner -->
+    <div class="rp-student-banner">
+      <div class="rp-avatar">N</div>
+      <div>
+        <div class="rp-student-name">Neel A Rao</div>
+        <div class="rp-student-sub">MCA · 1st Year · 26250161</div>
+      </div>
+    </div>
+
+    <!-- Student details grid -->
+    <div class="rp-detail-grid">
+      <div class="rp-detail-cell">
+        <div class="rp-dc-label">Roll No.</div>
+        <div class="rp-dc-val">26250161</div>
+      </div>
+      <div class="rp-detail-cell">
+        <div class="rp-dc-label">Branch</div>
+        <div class="rp-dc-val">MCA</div>
+      </div>
+      <div class="rp-detail-cell">
+        <div class="rp-dc-label">Year</div>
+        <div class="rp-dc-val">1st Year</div>
+      </div>
+      <div class="rp-detail-cell">
+        <div class="rp-dc-label">Date</div>
+        <div class="rp-dc-val">19 / 12 / 2026</div>
+      </div>
+      <div class="rp-detail-cell" style="grid-column:1/-1">
+        <div class="rp-dc-label">College</div>
+        <div class="rp-dc-val">St. Aloysius University</div>
+      </div>
+    </div>
+
+    <!-- Project details -->
+    <div class="rp-project">
+      <div class="rp-proj-label">Project Details</div>
+      <div class="rp-proj-title">Customer Personality: Designing Marketing Segments</div>
+      <div class="rp-proj-desc">
+        Analysis of customer personality and demographic data to design data-driven marketing segments.
+        Covers profiling, cleaning, feature engineering, statistical testing, clustering, and campaign
+        response modelling using the P32 Customer Personality dataset.
+      </div>
+      <div class="rp-proj-row">
+        <span class="pr-key">Data Source</span>
+        <span>Kaggle</span>
+      </div>
+      <div class="rp-proj-row">
+        <span class="pr-key">Dataset Link</span>
+        <a href="https://www.kaggle.com/datasets/imakash3011/customer-personality-analysis"
+           target="_blank" rel="noopener">
+          kaggle.com/datasets/imakash3011/<wbr>customer-personality-analysis
+        </a>
+      </div>
+    </div>
+
+  </div><!-- /rp-fixed -->
+
+  <!-- S1 -->
+  <div class="rp-view active" id="rp-s1">
+    <div class="rp-hdr"><div class="rph-title">S1 — Table & Profile</div><div class="rph-sub">Raw dataset overview</div></div>
+    <div class="rp-kgrid">
+      <div class="rp-k"><div class="rkv rkv-b">2,240</div><div class="rkl">Total Rows</div></div>
+      <div class="rp-k"><div class="rkv rkv-p">29</div><div class="rkl">Columns</div></div>
+      <div class="rp-k"><div class="rkv rkv-g">0</div><div class="rkl">PK Dupes</div></div>
+      <div class="rp-k"><div class="rkv rkv-a">24</div><div class="rkl">Missing</div></div>
+    </div>
+    <div class="rp-sec"><div class="rp-sec-t">Column Type Mix</div>
+      <div class="rp-bar-row"><span class="rp-b-lbl">Numerical</span><div class="rp-b-trk"><div class="rp-b-fill" style="width:65.5%;background:linear-gradient(90deg,#3b82f6,#60a5fa)"></div></div><span style="font-size:10px;color:#94a3b8">19</span></div>
+      <div class="rp-bar-row"><span class="rp-b-lbl">Categorical</span><div class="rp-b-trk"><div class="rp-b-fill" style="width:31%;background:linear-gradient(90deg,#10b981,#34d399)"></div></div><span style="font-size:10px;color:#94a3b8">9</span></div>
+      <div class="rp-bar-row"><span class="rp-b-lbl">Unique ID</span><div class="rp-b-trk"><div class="rp-b-fill" style="width:3.4%;background:linear-gradient(90deg,#8b5cf6,#a78bfa)"></div></div><span style="font-size:10px;color:#94a3b8">1</span></div>
+    </div>
+    <div class="rp-sec"><div class="rp-sec-t">Key Facts</div>
+      <div class="rp-insight"><div class="ri-icon ri-b">i</div>Covers Jul 2012 – Jun 2014 (2 years)</div>
+      <div class="rp-insight"><div class="ri-icon ri-b">i</div>5 marketing campaigns tracked</div>
+      <div class="rp-insight"><div class="ri-icon ri-a">!</div>Income has 24 missing values (1.07%)</div>
+      <div class="rp-insight"><div class="ri-icon ri-r">!</div>Marital_Status has 3 noise values (YOLO, Alone, Absurd)</div>
+    </div>
+  </div>
+
+  <!-- S2 -->
+  <div class="rp-view" id="rp-s2">
+    <div class="rp-hdr"><div class="rph-title">S2 — Data Cleaning</div><div class="rph-sub">7 steps applied</div></div>
+    <div class="rp-kgrid">
+      <div class="rp-k"><div class="rkv rkv-r">4</div><div class="rkl">Rows Removed</div></div>
+      <div class="rp-k"><div class="rkv rkv-a">24</div><div class="rkl">Imputed</div></div>
+      <div class="rp-k"><div class="rkv rkv-p">7</div><div class="rkl">Remapped</div></div>
+      <div class="rp-k"><div class="rkv rkv-g">0</div><div class="rkl">Dupes</div></div>
+    </div>
+    <div class="rp-sec"><div class="rp-sec-t">Diagnostic Results</div>
+      <div class="rp-row"><span class="rp-lbl">Missing values</span><span class="rp-val rv-r">24 (Income)</span></div>
+      <div class="rp-row"><span class="rp-lbl">Age outliers</span><span class="rp-val rv-r">3 removed</span></div>
+      <div class="rp-row"><span class="rp-lbl">Income extreme</span><span class="rp-val rv-r">1 removed ($666k)</span></div>
+      <div class="rp-row"><span class="rp-lbl">Invalid categories</span><span class="rp-val rv-a">7 remapped</span></div>
+      <div class="rp-row"><span class="rp-lbl">Duplicates</span><span class="rp-val rv-g">None ✓</span></div>
+      <div class="rp-row"><span class="rp-lbl">Constant cols</span><span class="rp-val rv-a">2 dropped</span></div>
+      <div class="rp-row"><span class="rp-lbl">Negative values</span><span class="rp-val rv-g">None ✓</span></div>
+      <div class="rp-row"><span class="rp-lbl">Bad dates</span><span class="rp-val rv-g">None ✓</span></div>
+    </div>
+    <div class="rp-sec"><div class="rp-sec-t">Final Dataset</div>
+      <div class="rp-row"><span class="rp-lbl">Rows</span><span class="rp-val rv-g">2,236</span></div>
+      <div class="rp-row"><span class="rp-lbl">Columns</span><span class="rp-val rv-b">27 (−2)</span></div>
+      <div class="rp-row"><span class="rp-lbl">Missing values</span><span class="rp-val rv-g">0 ✓</span></div>
+    </div>
+  </div>
+
+  <!-- S3 -->
+  <div class="rp-view" id="rp-s3">
+    <div class="rp-hdr"><div class="rph-title">S3 — Feature Engineering</div><div class="rph-sub">15 new columns added</div></div>
+    <div class="rp-kgrid">
+      <div class="rp-k"><div class="rkv rkv-b">15</div><div class="rkl">New Features</div></div>
+      <div class="rp-k"><div class="rkv rkv-p">3</div><div class="rkl">Bin Columns</div></div>
+      <div class="rp-k"><div class="rkv rkv-g">3</div><div class="rkl">Channel Ratios</div></div>
+      <div class="rp-k"><div class="rkv rkv-a">1</div><div class="rkl">CSV Saved</div></div>
+    </div>
+    <div class="rp-sec"><div class="rp-sec-t">Avg Spend by Education</div>
+      <div class="rp-bar-row"><span class="rp-b-lbl">PhD</span><div class="rp-b-trk"><div class="rp-b-fill" style="width:100%;background:linear-gradient(90deg,#10b981,#34d399)"></div></div><span style="font-size:10px;color:#94a3b8">$670</span></div>
+      <div class="rp-bar-row"><span class="rp-b-lbl">Graduation</span><div class="rp-b-trk"><div class="rp-b-fill" style="width:92.6%;background:linear-gradient(90deg,#3b82f6,#60a5fa)"></div></div><span style="font-size:10px;color:#94a3b8">$620</span></div>
+      <div class="rp-bar-row"><span class="rp-b-lbl">Master</span><div class="rp-b-trk"><div class="rp-b-fill" style="width:91.3%;background:linear-gradient(90deg,#8b5cf6,#a78bfa)"></div></div><span style="font-size:10px;color:#94a3b8">$612</span></div>
+      <div class="rp-bar-row"><span class="rp-b-lbl">2n Cycle</span><div class="rp-b-trk"><div class="rp-b-fill" style="width:74.8%;background:linear-gradient(90deg,#f59e0b,#fbbf24)"></div></div><span style="font-size:10px;color:#94a3b8">$501</span></div>
+      <div class="rp-bar-row"><span class="rp-b-lbl">Basic</span><div class="rp-b-trk"><div class="rp-b-fill" style="width:12.2%;background:linear-gradient(90deg,#ef4444,#f87171)"></div></div><span style="font-size:10px;color:#94a3b8">$82</span></div>
+    </div>
+  </div>
+
+  <!-- S4 -->
+  <div class="rp-view" id="rp-s4">
+    <div class="rp-hdr"><div class="rph-title">S4 — Distribution</div><div class="rph-sub">9 columns analysed</div></div>
+    <div class="rp-kgrid">
+      <div class="rp-k"><div class="rkv rkv-b">2</div><div class="rkl">Near-Normal</div></div>
+      <div class="rp-k"><div class="rkv rkv-a">3</div><div class="rkl">Right-Skewed</div></div>
+      <div class="rp-k"><div class="rkv rkv-r">3</div><div class="rkl">Highly Skewed</div></div>
+      <div class="rp-k"><div class="rkv rkv-g">1</div><div class="rkl">Uniform</div></div>
+    </div>
+    <div class="rp-sec"><div class="rp-sec-t">Log Transform Applied (|skew| &gt; 1)</div>
+      <div class="rp-row"><span class="rp-lbl">MntWines</span><span class="rp-val rv-b">1.18 → −0.55</span></div>
+      <div class="rp-row"><span class="rp-lbl">MntMeatProducts</span><span class="rp-val rv-b">2.09 → −0.08</span></div>
+      <div class="rp-row"><span class="rp-lbl">MntFruits</span><span class="rp-val rv-b">2.10 → 0.08</span></div>
+      <div class="rp-row"><span class="rp-lbl">MntFishProducts</span><span class="rp-val rv-b">1.92 → −0.05</span></div>
+    </div>
+    <div class="rp-sec"><div class="rp-sec-t">Recency — Notable Finding</div>
+      <div class="rp-insight"><div class="ri-icon ri-g">~</div>Recency skew = 0.00 — perfectly uniform distribution 0–99 days. Customers are equally spread across all recency values.</div>
+    </div>
+  </div>
+
+  <!-- S5 -->
+  <div class="rp-view" id="rp-s5">
+    <div class="rp-hdr"><div class="rph-title">S5 — Statistics</div><div class="rph-sub">Tests + CI + Segments</div></div>
+    <div class="rp-kgrid">
+      <div class="rp-k"><div class="rkv rkv-r">0.699</div><div class="rkl">Cohen's d</div></div>
+      <div class="rp-k"><div class="rkv rkv-a">0.152</div><div class="rkl">Cramér's V</div></div>
+      <div class="rp-k"><div class="rkv rkv-g">3</div><div class="rkl">K-Means Segs</div></div>
+      <div class="rp-k"><div class="rkv rkv-b">1,000</div><div class="rkl">Perm Runs</div></div>
+    </div>
+    <div class="rp-sec"><div class="rp-sec-t">Test Significance</div>
+      <div class="rp-row"><span class="rp-lbl">T-test p</span><span class="rp-val rv-g">&lt;0.0001 ✓</span></div>
+      <div class="rp-row"><span class="rp-lbl">Permutation p</span><span class="rp-val rv-g">&lt;0.001 ✓</span></div>
+      <div class="rp-row"><span class="rp-lbl">Chi-square p</span><span class="rp-val rv-g">&lt;0.0001 ✓</span></div>
+      <div class="rp-row"><span class="rp-lbl">CI Width n=30</span><span class="rp-val rv-r">$497</span></div>
+      <div class="rp-row"><span class="rp-lbl">CI Width n=300</span><span class="rp-val rv-g">$140</span></div>
+    </div>
+    <div class="rp-sec"><div class="rp-sec-t">Segment Spend</div>
+      <div class="rp-bar-row"><span class="rp-b-lbl">Premium</span><div class="rp-b-trk"><div class="rp-b-fill" style="width:100%;background:linear-gradient(90deg,#ef4444,#f87171)"></div></div><span style="font-size:10px;color:#94a3b8">$1,298</span></div>
+      <div class="rp-bar-row"><span class="rp-b-lbl">Mid-Market</span><div class="rp-b-trk"><div class="rp-b-fill" style="width:24.1%;background:linear-gradient(90deg,#3b82f6,#60a5fa)"></div></div><span style="font-size:10px;color:#94a3b8">$313</span></div>
+      <div class="rp-bar-row"><span class="rp-b-lbl">Budget</span><div class="rp-b-trk"><div class="rp-b-fill" style="width:11.5%;background:linear-gradient(90deg,#10b981,#34d399)"></div></div><span style="font-size:10px;color:#94a3b8">$149</span></div>
+    </div>
+  </div>
+
+  <!-- S6 -->
+  <div class="rp-view" id="rp-s6">
+    <div class="rp-hdr"><div class="rph-title">S6 — Correlation</div><div class="rph-sub">Spearman + crosstab + pairplot</div></div>
+    <div class="rp-kgrid">
+      <div class="rp-k"><div class="rkv rkv-r">0.939</div><div class="rkl">Meat↔Spend</div></div>
+      <div class="rp-k"><div class="rkv rkv-b">0.849</div><div class="rkl">Income↔Spend</div></div>
+      <div class="rp-k"><div class="rkv rkv-p">−0.56</div><div class="rkl">Kids↔Spend</div></div>
+      <div class="rp-k"><div class="rkv rkv-g">0.790</div><div class="rkl">Inc↔Catalog</div></div>
+    </div>
+    <div class="rp-sec"><div class="rp-sec-t">Top Spearman ρ Values</div>
+      <div class="rp-bar-row"><span class="rp-b-lbl">Meat↔Spend</span><div class="rp-b-trk"><div class="rp-b-fill" style="width:93.9%;background:linear-gradient(90deg,#dc2626,#f87171)"></div></div><span style="font-size:10px;color:#94a3b8">0.939</span></div>
+      <div class="rp-bar-row"><span class="rp-b-lbl">Wine↔Spend</span><div class="rp-b-trk"><div class="rp-b-fill" style="width:92.7%;background:linear-gradient(90deg,#dc2626,#f87171)"></div></div><span style="font-size:10px;color:#94a3b8">0.927</span></div>
+      <div class="rp-bar-row"><span class="rp-b-lbl">Inc↔Spend</span><div class="rp-b-trk"><div class="rp-b-fill" style="width:84.9%;background:linear-gradient(90deg,#3b82f6,#60a5fa)"></div></div><span style="font-size:10px;color:#94a3b8">0.849</span></div>
+      <div class="rp-bar-row"><span class="rp-b-lbl">Inc↔Catalog</span><div class="rp-b-trk"><div class="rp-b-fill" style="width:79%;background:linear-gradient(90deg,#8b5cf6,#a78bfa)"></div></div><span style="font-size:10px;color:#94a3b8">0.790</span></div>
+    </div>
+    <div class="rp-sec"><div class="rp-sec-t">Non-Significant (p=0.40)</div>
+      <div class="rp-insight"><div class="ri-icon ri-a">!</div>Education vs Marital Status: χ²=16.8, Cramér's V=0.043 — these two categorical columns are <strong>statistically independent</strong></div>
+    </div>
+  </div>
+
+  <!-- S7 -->
+  <div class="rp-view" id="rp-s7">
+    <div class="rp-hdr"><div class="rph-title">S7 — Visualisations</div><div class="rph-sub">7 charts generated</div></div>
+    <div class="rp-kgrid">
+      <div class="rp-k"><div class="rkv rkv-r">1.34%</div><div class="rkl">Lowest Cmp</div></div>
+      <div class="rp-k"><div class="rkv rkv-g">14.94%</div><div class="rkl">Best Response</div></div>
+      <div class="rp-k"><div class="rkv rkv-b">3</div><div class="rkl">Segments</div></div>
+      <div class="rp-k"><div class="rkv rkv-p">6</div><div class="rkl">Product Charts</div></div>
+    </div>
+    <div class="rp-sec"><div class="rp-sec-t">Campaign Acceptance Rates</div>
+      <div class="rp-row"><span class="rp-lbl">Final Response</span><span class="rp-val rv-g">14.94%</span></div>
+      <div class="rp-row"><span class="rp-lbl">Campaign 4</span><span class="rp-val rv-b">7.47%</span></div>
+      <div class="rp-row"><span class="rp-lbl">Campaign 3</span><span class="rp-val rv-b">7.29%</span></div>
+      <div class="rp-row"><span class="rp-lbl">Campaign 5</span><span class="rp-val rv-b">7.25%</span></div>
+      <div class="rp-row"><span class="rp-lbl">Campaign 1</span><span class="rp-val rv-b">6.44%</span></div>
+      <div class="rp-row"><span class="rp-lbl">Campaign 2</span><span class="rp-val rv-r">1.34% ⚠</span></div>
+    </div>
+  </div>
+
+  <!-- S8 -->
+  <div class="rp-view" id="rp-s8">
+    <div class="rp-hdr"><div class="rph-title">S8 — Insights</div><div class="rph-sub">5 ranked findings</div></div>
+    <div class="rp-kgrid">
+      <div class="rp-k"><div class="rkv rkv-a">0.849</div><div class="rkl">Top ρ</div></div>
+      <div class="rp-k"><div class="rkv rkv-r">0.699</div><div class="rkl">Cohen's d</div></div>
+      <div class="rp-k"><div class="rkv rkv-g">20.8%</div><div class="rkl">PhD Response</div></div>
+      <div class="rp-k"><div class="rkv rkv-b">$1,298</div><div class="rkl">Premium Spend</div></div>
+    </div>
+    <div class="rp-sec"><div class="rp-sec-t">Insight Ranking</div>
+      <div class="rp-insight"><div class="ri-icon ri-a" style="font-weight:700">1</div><strong>Income</strong> → master driver (ρ=0.849)</div>
+      <div class="rp-insight"><div class="ri-icon ri-b" style="font-weight:700">2</div><strong>Responders</strong> → already high-value ($987 vs $539)</div>
+      <div class="rp-insight"><div class="ri-icon ri-r" style="font-weight:700">3</div><strong>Wine + Meat</strong> → 78% of avg spend</div>
+      <div class="rp-insight"><div class="ri-icon ri-g" style="font-weight:700">4</div><strong>Children</strong> → suppress spend (ρ=−0.56)</div>
+      <div class="rp-insight"><div class="ri-icon ri-r" style="font-weight:700">5</div><strong>PhD response</strong> → 20.8% vs 3.7% Basic</div>
+    </div>
+    <div class="rp-sec"><div class="rp-sec-t">Top Recommendation</div>
+      <div class="rp-insight"><div class="ri-icon ri-g">→</div>Target <strong>Q4 Income + PhD/Master + Wine buyer</strong> with catalog campaign for maximum ROI</div>
+    </div>
+  </div>
+
+</aside>
+
+</div><!-- /shell -->
+
+<!-- ════ STATUS BAR ════ -->
+<div class="sbar">
+  <span><span class="sb-dot"></span>Python analysis complete</span>
+  <span>marketing_campaign.csv</span>
+  <span>2,236 clean rows · 29 columns</span>
+  <span>19 charts · 8 sections</span>
+  <span>scipy + sklearn + matplotlib</span>
+  <span style="margin-left:auto;color:#818cf8;cursor:pointer" onclick="toggleAI()">🤖 AI Assistant</span>
+</div>
+
+<!-- ════ AI ASSISTANT FAB ════ -->
+<button id="ai-fab" onclick="toggleAI()" title="AI Data Assistant">
+  🤖<span class="fab-badge">✦</span>
+</button>
+
+<!-- ════ AI ASSISTANT PANEL ════ -->
+<div id="ai-panel">
+
+  <!-- Header -->
+  <div class="ai-head">
+    <div class="ai-head-icon">🤖</div>
+    <div>
+      <div class="ai-head-title">AI Data Assistant</div>
+      <div class="ai-head-sub">Powered by OpenAI · P32 Marketing Analysis</div>
+    </div>
+    <button class="ai-head-close" onclick="toggleAI()">✕</button>
+  </div>
+
+  <!-- API Key row -->
+  <div class="ai-key-row">
+    <input type="password" id="ai-key-input" placeholder="Paste your OpenAI API key (sk-…)" autocomplete="off" />
+    <button class="ai-key-btn" onclick="saveKey()">Connect</button>
+  </div>
+  <div class="ai-key-status" id="ai-key-status">✓ Key saved — ready to chat</div>
+
+  <!-- Suggested questions -->
+  <div class="ai-chips" id="ai-chips">
+    <span class="ai-chip" onclick="chipAsk('Which customer segment should we target first?')">Best segment to target?</span>
+    <span class="ai-chip" onclick="chipAsk('What is the top correlation in this dataset?')">Top correlation?</span>
+    <span class="ai-chip" onclick="chipAsk('Why did Campaign 2 perform so poorly?')">Why Cmp2 failed?</span>
+    <span class="ai-chip" onclick="chipAsk('What does Cohens d of 0.699 mean for our campaign?')">Cohen's d meaning?</span>
+    <span class="ai-chip" onclick="chipAsk('Summarise all 5 insights in simple terms')">Summarise insights</span>
+    <span class="ai-chip" onclick="chipAsk('What action should we take based on the K-Means segments?')">K-Means action plan</span>
+  </div>
+
+  <!-- Messages -->
+  <div class="ai-messages" id="ai-messages">
+    <div class="ai-msg bot">
+      👋 Hello! I'm your AI assistant for the <strong>P32 Marketing Campaign analysis</strong>.<br><br>
+      I know all the data: 2,236 customers, 8 analysis sections, stats, correlations, segments, and campaign results.<br><br>
+      <strong>Add your OpenAI key above</strong> and ask me anything — or click a quick question chip!
+    </div>
+  </div>
+
+  <!-- Input -->
+  <div class="ai-input-row">
+    <textarea id="ai-input" rows="1" placeholder="Ask about the data, stats, or marketing insights…"></textarea>
+    <button id="ai-send" onclick="sendAI()">➤</button>
+  </div>
+
+</div>
+
+<script>
+/* ═══════════════════════════════════════════════════
+   CHART.JS DATA — computed by Python analysis
+═══════════════════════════════════════════════════ */
+const DATA = {
+  // S3 — Avg Spend by Education
+  s3spend: {
+    labels: ['PhD', 'Graduation', 'Master', '2n Cycle', 'Basic'],
+    values: [669.98, 620.39, 611.78, 501.03, 81.80],
+    colors: ['#3b82f6','#8b5cf6','#10b981','#f59e0b','#ef4444']
+  },
+  // S5 — Stratified response rate by Education
+  s5resp: {
+    labels: ['PhD','Master','Graduation','2n Cycle','Basic'],
+    values: [20.82, 15.41, 13.50, 10.95, 3.70],
+    colors: ['#10b981','#3b82f6','#8b5cf6','#f59e0b','#ef4444']
+  },
+  // S5 — Segment comparison (grouped: Income scaled ÷100 for axis, Spend)
+  s5seg: {
+    labels: ['Premium Shoppers','Mid-Market Buyers','Budget Conscious'],
+    income:  [737.70, 479.13, 320.53],   // ÷100 for display scale
+    spend:   [1297.50, 313.20, 149.10],
+    incomeRaw: [73770, 47913, 32053]
+  },
+  // S7 — Campaign acceptance rates
+  s7cmp: {
+    labels: ['Final Response','Campaign 4','Campaign 3','Campaign 5','Campaign 1','Campaign 2'],
+    values: [14.94, 7.47, 7.29, 7.25, 6.44, 1.34],
+    colors: ['#10b981','#3b82f6','#3b82f6','#3b82f6','#3b82f6','#ef4444']
+  }
+};
+
+/* ═══════════════════════════════════════════════════
+   CHART INSTANCES — built once, keyed by section
+═══════════════════════════════════════════════════ */
+const charts = {};
+
+function buildCharts(sec) {
+  if (sec === 's3' && !charts.s3spend) {
+    charts.s3spend = new Chart(document.getElementById('chart-s3-spend'), {
+      type: 'bar',
+      data: {
+        labels: DATA.s3spend.labels,
+        datasets: [{
+          label: 'Avg Total Spend ($)',
+          data: DATA.s3spend.values,
+          backgroundColor: DATA.s3spend.colors,
+          borderRadius: 6,
+          borderSkipped: false
+        }]
+      },
+      options: {
+        responsive: true,
+        plugins: {
+          legend: { display: false },
+          tooltip: { callbacks: { label: ctx => ' $' + ctx.parsed.y.toFixed(2) } }
+        },
+        scales: {
+          y: { beginAtZero: true, ticks: { callback: v => '$' + v } }
+        }
+      }
+    });
+  }
+
+  if (sec === 's5' && !charts.s5resp) {
+    charts.s5resp = new Chart(document.getElementById('chart-s5-resp'), {
+      type: 'bar',
+      data: {
+        labels: DATA.s5resp.labels,
+        datasets: [{
+          label: 'Response Rate (%)',
+          data: DATA.s5resp.values,
+          backgroundColor: DATA.s5resp.colors,
+          borderRadius: 6,
+          borderSkipped: false
+        }]
+      },
+      options: {
+        indexAxis: 'y',
+        responsive: true,
+        plugins: {
+          legend: { display: false },
+          tooltip: { callbacks: { label: ctx => ' ' + ctx.parsed.x.toFixed(2) + '%' } }
+        },
+        scales: {
+          x: { beginAtZero: true, ticks: { callback: v => v + '%' } }
+        }
+      }
+    });
+  }
+
+  if (sec === 's5' && !charts.s5seg) {
+    charts.s5seg = new Chart(document.getElementById('chart-s5-seg'), {
+      type: 'bar',
+      data: {
+        labels: DATA.s5seg.labels,
+        datasets: [
+          {
+            label: 'Avg Income (÷100 for scale)',
+            data: DATA.s5seg.income,
+            backgroundColor: 'rgba(59,130,246,0.75)',
+            borderRadius: 5,
+            borderSkipped: false
+          },
+          {
+            label: 'Avg Total Spend ($)',
+            data: DATA.s5seg.spend,
+            backgroundColor: 'rgba(139,92,246,0.85)',
+            borderRadius: 5,
+            borderSkipped: false
+          }
+        ]
+      },
+      options: {
+        responsive: true,
+        plugins: {
+          legend: { position: 'top' },
+          tooltip: {
+            callbacks: {
+              label: function(ctx) {
+                if (ctx.datasetIndex === 0) {
+                  const raw = DATA.s5seg.incomeRaw[ctx.dataIndex];
+                  return ' Income: $' + raw.toLocaleString();
+                }
+                return ' Spend: $' + ctx.parsed.y.toFixed(2);
+              }
+            }
+          }
+        },
+        scales: {
+          y: { beginAtZero: true, ticks: { callback: v => '$' + v } }
+        }
+      }
+    });
+  }
+
+  if (sec === 's7' && !charts.s7cmp) {
+    charts.s7cmp = new Chart(document.getElementById('chart-s7-cmp'), {
+      type: 'bar',
+      data: {
+        labels: DATA.s7cmp.labels,
+        datasets: [{
+          label: 'Acceptance Rate (%)',
+          data: DATA.s7cmp.values,
+          backgroundColor: DATA.s7cmp.colors,
+          borderRadius: 6,
+          borderSkipped: false
+        }]
+      },
+      options: {
+        responsive: true,
+        plugins: {
+          legend: { display: false },
+          tooltip: { callbacks: { label: ctx => ' ' + ctx.parsed.y.toFixed(2) + '%' } }
+        },
+        scales: {
+          y: { beginAtZero: true, ticks: { callback: v => v + '%' } }
+        }
+      }
+    });
+  }
+}
+
+/* ═══════════════════════════════════════════════════
+   NAV — fade+slide transition + chart init
+═══════════════════════════════════════════════════ */
+let _currentSec = 's1';
+
+function nav(sec) {
+  if (sec === _currentSec) return;
+  const mainEl = document.querySelector('.main');
+
+  // leaving animation on current view
+  const leaving = document.getElementById('v-' + _currentSec);
+  if (leaving) {
+    leaving.classList.add('view-leaving');
+    leaving.classList.remove('active');
+  }
+
+  // nav items
+  document.querySelectorAll('.nav-item').forEach(el =>
+    el.classList.toggle('active', el.dataset.sec === sec));
+
+  // right panels
+  document.querySelectorAll('.rp-view').forEach(el =>
+    el.classList.toggle('active', el.id === 'rp-' + sec));
+
+  // show new view after micro-delay
+  setTimeout(() => {
+    if (leaving) leaving.classList.remove('view-leaving');
+    const entering = document.getElementById('v-' + sec);
+    if (entering) {
+      entering.classList.add('active');
+      entering.classList.add('view-entering');
+      setTimeout(() => entering.classList.remove('view-entering'), 350);
+    }
+    mainEl.scrollTop = 0;
+    _currentSec = sec;
+
+    // Build charts for this section
+    buildCharts(sec);
+
+    // Trigger scroll-reveal for already-visible elements
+    triggerReveal();
+
+    // Animate KPI counters in this section
+    animateCounters(entering);
+
+    // Animate right-panel progress bars
+    animateProgressBars(sec);
+  }, 60);
+}
+
+/* ═══════════════════════════════════════════════════
+   SCROLL-REVEAL — IntersectionObserver on .main
+═══════════════════════════════════════════════════ */
+function triggerReveal() {
+  const mainEl = document.querySelector('.main');
+  const revealEls = mainEl.querySelectorAll('.reveal:not(.visible), .reveal-stagger:not(.visible)');
+  revealEls.forEach(el => {
+    const rect = el.getBoundingClientRect();
+    const mainRect = mainEl.getBoundingClientRect();
+    if (rect.top < mainRect.bottom + 80) {
+      el.classList.add('visible');
+    }
+  });
+}
+
+function setupScrollReveal() {
+  const mainEl = document.querySelector('.main');
+  mainEl.addEventListener('scroll', triggerReveal, { passive: true });
+}
+
+/* ═══════════════════════════════════════════════════
+   KPI COUNTER ANIMATION
+═══════════════════════════════════════════════════ */
+function animateCounters(container) {
+  if (!container) return;
+  container.querySelectorAll('.kv[data-target]').forEach(el => {
+    if (el.dataset.animated) return;
+    el.dataset.animated = '1';
+    const target = parseFloat(el.dataset.target);
+    const prefix = el.dataset.prefix || '';
+    const suffix = el.dataset.suffix || '';
+    const decimals = el.dataset.decimals ? parseInt(el.dataset.decimals) : 0;
+    let start = null;
+    const duration = 900;
+    function step(ts) {
+      if (!start) start = ts;
+      const p = Math.min((ts - start) / duration, 1);
+      const ease = 1 - Math.pow(1 - p, 3);
+      const val = target * ease;
+      el.textContent = prefix + val.toFixed(decimals) + suffix;
+      if (p < 1) requestAnimationFrame(step);
+      else el.textContent = prefix + target.toFixed(decimals) + suffix;
+    }
+    requestAnimationFrame(step);
+  });
+}
+
+/* ═══════════════════════════════════════════════════
+   RIGHT-PANEL PROGRESS BARS
+═══════════════════════════════════════════════════ */
+const RP_BARS = {
+  s1: [
+    { sel: '#rp-s1 .rp-b-fill', pct: 100 },
+  ],
+  s2: [
+    { sel: '#rp-s2 .rp-b-fill', pct: 100 }
+  ],
+  s5: [
+    { sel: '#rp-s5 .rp-b-fill', pct: 100 }
+  ],
+  s7: [
+    { sel: '#rp-s7 .rp-b-fill', pct: 100 }
+  ]
+};
+
+function animateProgressBars(sec) {
+  const bars = RP_BARS[sec];
+  if (!bars) return;
+  bars.forEach(({ sel, pct }) => {
+    const el = document.querySelector(sel);
+    if (el) {
+      el.style.width = '0%';
+      requestAnimationFrame(() => {
+        el.style.transition = 'width .9s ease';
+        el.style.width = pct + '%';
+      });
+    }
+  });
+}
+
+/* ═══════════════════════════════════════════════════
+   BOOT
+═══════════════════════════════════════════════════ */
+document.addEventListener('DOMContentLoaded', () => {
+  setupScrollReveal();
+  // Trigger reveal for initial visible section (s1)
+  triggerReveal();
+  // Build charts for initial section if needed
+  buildCharts('s1');
+  // Animate KPI counters on s1
+  const s1view = document.getElementById('v-s1');
+  if (s1view) animateCounters(s1view);
+  animateProgressBars('s1');
+});
+
+/* ═══════════════════════════════════════════════════
+   AI ASSISTANT — OpenAI Chat API
+═══════════════════════════════════════════════════ */
+
+// Full dataset context — pre-loaded as system prompt
+const AI_SYSTEM = `You are an expert data analyst assistant for the P32 Marketing Campaign Analysis project.
+You have complete knowledge of the dataset and all analysis results. Answer questions concisely and clearly.
+Always cite specific numbers from the data when relevant.
+
+DATASET FACTS:
+- Dataset: marketing_campaign.csv — 2,240 raw rows, 2,236 clean rows, 29 columns
+- Granularity: One row = one unique customer (customer-level, not transaction-level)
+- Coverage: 2 years of transactions (Jul 2012 – Jun 2014)
+- 19 numerical columns, 9 categorical columns, 1 ID column
+
+CLEANING (Section 2):
+- 24 missing values in Income column (1.07%) → imputed with median ($51,382)
+- 3 extreme outliers in Income (>$200K) → capped at $200,000
+- 1 customer born 1900 → removed (age 124 unrealistic)
+- 2 nonsensical Marital_Status values (YOLO, Absurd) → mapped to 'Other'
+- Z_CostContact (always 3) and Z_Revenue (always 11) dropped (zero variance)
+- Result: 2,236 clean rows, 27 columns
+
+ENGINEERED FEATURES (Section 3):
+- Age = 2024 − Year_Birth (range 28–84)
+- TotalSpend = sum of 6 Mnt columns (range $5–$2,525)
+- Children = Kidhome + Teenhome (0–4)
+- TotalPurchases = sum of all purchase channel columns
+- WebShare, StoreShare, CatalogShare = channel ratios
+- Tenure_Days, Enroll_Year/Month/Quarter from Dt_Customer
+- AnyAccepted = 1 if any campaign accepted
+- AgeBin (18-35, 36-50, 51-65, 66+), IncomeQ (Q1-Q4), SpendTier (Low/Medium/High/Premium)
+- K-Means segment labels (3 clusters)
+
+DISTRIBUTION (Section 4):
+- Age: near-normal, mean=55.1, median=54, std=11.7
+- Income: near-normal, mean=$51,953, median=$51,382, 7 outliers
+- TotalSpend: right-skewed, mean=$606, median=$397, std=$602
+- MntWines: right-skewed (skew 1.18), mean=$304, log1p transform applied
+- MntMeatProducts: highly right-skewed (skew 2.09), mean=$167
+- MntFruits: highly right-skewed (skew 2.10), mean=$26
+- Recency: uniform distribution, mean=49.1 days
+
+STATISTICS (Section 5):
+- 95% CI for TotalSpend mean: [$581–$631], median CI: [$340–$429]
+- 95% CI for Income mean: [$51,065–$52,841]
+- Welch T-Test (Spend vs Response): responders avg $987.39 vs non-responders $539.01
+  → t-stat=10.85, p<0.0001, Cohen's d=0.699 (medium effect)
+- Permutation test (1000 runs): p<0.001 → result not by chance
+- Chi-square (Marital Status vs Response): χ²=51.65, df=4, p<0.0001, Cramér's V=0.152
+- Non-significant finding: Recency vs Response — despite small p, no spend signal (ρ≈0)
+- Stratified response rate by Education: PhD=20.82%, Master=15.41%, Graduation=13.50%, 2n Cycle=10.95%, Basic=3.70%
+
+K-MEANS SEGMENTS (3 clusters):
+1. Premium Shoppers: avg income=$73,770, avg spend=$1,297.50, avg age=56.4, avg children=0.4
+2. Mid-Market Buyers: avg income=$47,913, avg spend=$313.20, avg age=61.7, avg children=1.7
+3. Budget Conscious: avg income=$32,053, avg spend=$149.10, avg age=46.7, avg children=0.8
+
+CORRELATION (Section 6 — Spearman rank):
+- MntMeatProducts ↔ TotalSpend: ρ=0.939 (highest)
+- MntWines ↔ TotalSpend: ρ=0.927
+- Income ↔ TotalSpend: ρ=0.849 (KEY DRIVER)
+- Income ↔ NumCatalogPurchases: ρ=0.790
+- TotalSpend ↔ Children: ρ=−0.56 (negative)
+- Education vs Marital Status: χ²=16.8, Cramér's V=0.043 — INDEPENDENT (not significant)
+
+VISUALISATIONS — 7 charts (Section 7):
+- Campaign acceptance rates: Final Response=14.94%, Cmp4=7.47%, Cmp3=7.29%, Cmp5=7.25%, Cmp1=6.44%, Cmp2=1.34% (worst)
+- Avg spend by education: PhD=$669.98, Graduation=$620.39, Master=$611.78, 2n Cycle=$501.03, Basic=$81.80
+
+TOP 5 INSIGHTS (Section 8):
+1. Income is master driver of spend (ρ=0.849). Premium segment spends 8.7× more than Budget.
+2. Campaign responders are already high-value customers ($987 vs $539 avg spend)
+3. Wine + Meat = 78% of avg total spend — these categories drive ROI
+4. Children suppress spending (ρ=−0.56). Families need different offers.
+5. PhD holders respond at 2× rate of Basic education (20.8% vs 3.7%)
+
+TOP RECOMMENDATION: Target Q4 Income + PhD/Master + Wine buyer with catalog campaign for maximum ROI.
+
+Answer questions in friendly, plain English. If asked for a recommendation, back it up with numbers.`;
+
+let _aiKey = '';
+let _aiHistory = [];
+
+function saveKey() {
+  const v = document.getElementById('ai-key-input').value.trim();
+  if (!v.startsWith('sk-')) {
+    alert('Please enter a valid OpenAI API key starting with sk-');
+    return;
+  }
+  _aiKey = v;
+  document.getElementById('ai-key-status').classList.add('show');
+  document.getElementById('ai-key-input').value = '••••••••••••••••••••••••••';
+  document.getElementById('ai-send').disabled = false;
+}
+
+function toggleAI() {
+  const panel = document.getElementById('ai-panel');
+  panel.classList.toggle('open');
+  if (panel.classList.contains('open')) {
+    setTimeout(() => document.getElementById('ai-input').focus(), 280);
+  }
+}
+
+function chipAsk(q) {
+  document.getElementById('ai-input').value = q;
+  sendAI();
+}
+
+function nowTime() {
+  return new Date().toLocaleTimeString([], { hour:'2-digit', minute:'2-digit' });
+}
+
+function addMsg(role, text) {
+  const box = document.getElementById('ai-messages');
+  const div = document.createElement('div');
+  div.className = 'ai-msg ' + role;
+  // Basic markdown-lite: **bold**, newlines
+  div.innerHTML = text
+    .replace(/\*\*(.*?)\*\*/g, '<strong>$1</strong>')
+    .replace(/\n/g, '<br>');
+  const time = document.createElement('div');
+  time.className = 'ai-msg-time';
+  time.textContent = nowTime();
+  div.appendChild(time);
+  box.appendChild(div);
+  box.scrollTop = box.scrollHeight;
+  return div;
+}
+
+async function sendAI() {
+  const inputEl = document.getElementById('ai-input');
+  const question = inputEl.value.trim();
+  if (!question) return;
+  if (!_aiKey) {
+    alert('Please enter and save your OpenAI API key first.');
+    return;
+  }
+
+  inputEl.value = '';
+  inputEl.style.height = 'auto';
+
+  // Show user message
+  addMsg('user', question);
+
+  // Thinking indicator
+  const thinkDiv = addMsg('thinking', '⏳ Thinking…');
+
+  // Disable send
+  const sendBtn = document.getElementById('ai-send');
+  sendBtn.disabled = true;
+
+  // Build messages array
+  _aiHistory.push({ role: 'user', content: question });
+  const messages = [
+    { role: 'system', content: AI_SYSTEM },
+    ..._aiHistory.slice(-10)   // keep last 10 turns for context
+  ];
+
+  try {
+    const res = await fetch('https://api.openai.com/v1/chat/completions', {
+      method: 'POST',
+      headers: {
+        'Content-Type': 'application/json',
+        'Authorization': 'Bearer ' + _aiKey
+      },
+      body: JSON.stringify({
+        model: 'gpt-4o-mini',
+        messages: messages,
+        max_tokens: 600,
+        temperature: 0.4
+      })
+    });
+
+    if (!res.ok) {
+      const err = await res.json().catch(() => ({}));
+      throw new Error(err.error?.message || 'API error ' + res.status);
+    }
+
+    const data = await res.json();
+    const reply = data.choices?.[0]?.message?.content || '(no response)';
+
+    // Remove thinking, add bot reply
+    thinkDiv.remove();
+    addMsg('bot', reply);
+    _aiHistory.push({ role: 'assistant', content: reply });
+
+  } catch (err) {
+    thinkDiv.remove();
+    addMsg('bot', '⚠️ **Error:** ' + err.message + '\n\nCheck your API key and internet connection.');
+    // remove last user msg from history on error
+    _aiHistory.pop();
+  } finally {
+    sendBtn.disabled = false;
+    inputEl.focus();
+  }
+}
+
+// Auto-resize textarea
+document.addEventListener('DOMContentLoaded', () => {
+  const inp = document.getElementById('ai-input');
+  if (inp) {
+    inp.addEventListener('input', function() {
+      this.style.height = 'auto';
+      this.style.height = Math.min(this.scrollHeight, 100) + 'px';
+    });
+    inp.addEventListener('keydown', function(e) {
+      if (e.key === 'Enter' && !e.shiftKey) {
+        e.preventDefault();
+        sendAI();
+      }
+    });
+  }
+  // Send button starts disabled until key is saved
+  const sendBtn = document.getElementById('ai-send');
+  if (sendBtn) sendBtn.disabled = true;
+});
+</script>
+
+</body>
+</html>

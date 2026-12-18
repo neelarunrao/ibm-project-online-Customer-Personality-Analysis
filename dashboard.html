@@ -1,0 +1,564 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Marketing Campaign — Analysis Dashboard</title>
+<style>
+/* ═══════════════════════════════════════════════════════════
+   RESET & BASE
+═══════════════════════════════════════════════════════════ */
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+html, body { height: 100%; overflow: hidden; }
+body {
+  font-family: -apple-system, "Segoe UI", system-ui, sans-serif;
+  font-size: 13px; line-height: 1.55;
+  background: #0d0f1a; color: #e2e8f0;
+}
+
+/* ═══════════════════════════════════════════════════════════
+   TOP BAR
+═══════════════════════════════════════════════════════════ */
+.topbar {
+  position: fixed; top: 0; left: 0; right: 0; height: 52px; z-index: 100;
+  background: linear-gradient(90deg, #0d0f1a 0%, #161b2e 40%, #0d1117 100%);
+  border-bottom: 1px solid rgba(99,120,255,0.18);
+  display: flex; align-items: center; padding: 0 20px; gap: 16px;
+}
+.topbar-logo {
+  display: flex; align-items: center; gap: 10px;
+  font-size: 15px; font-weight: 700; color: #fff; white-space: nowrap;
+}
+.topbar-logo .logo-dot {
+  width: 28px; height: 28px; border-radius: 8px; flex-shrink: 0;
+  background: linear-gradient(135deg, #6378ff 0%, #a855f7 100%);
+  display: flex; align-items: center; justify-content: center;
+  font-size: 14px; font-weight: 900; color: #fff;
+}
+.topbar-logo .logo-sub { font-size: 10px; font-weight: 400; color: #64748b; display:block; line-height:1.1; }
+.topbar-sep { width: 1px; height: 24px; background: rgba(255,255,255,0.08); }
+.topbar-dataset {
+  font-size: 11.5px; color: #64748b;
+}
+.topbar-dataset span { color: #94a3b8; font-weight: 600; }
+.topbar-right { margin-left: auto; display: flex; align-items: center; gap: 10px; }
+.topbar-badge {
+  padding: 3px 10px; border-radius: 20px; font-size: 10.5px; font-weight: 700;
+  letter-spacing: .06em; text-transform: uppercase;
+}
+.badge-live { background: rgba(16,185,129,0.15); color: #34d399; border: 1px solid rgba(16,185,129,0.3); }
+
+/* ═══════════════════════════════════════════════════════════
+   SHELL — 3 PANELS
+═══════════════════════════════════════════════════════════ */
+.shell {
+  position: fixed; top: 52px; left: 0; right: 0; bottom: 0;
+  display: grid;
+  grid-template-columns: 220px 1fr 270px;
+}
+
+/* ═══════════════════════════════════════════════════════════
+   LEFT NAV
+═══════════════════════════════════════════════════════════ */
+.nav-panel {
+  background: linear-gradient(180deg, #111827 0%, #0f1521 100%);
+  border-right: 1px solid rgba(99,120,255,0.12);
+  overflow-y: auto; padding: 20px 0;
+  display: flex; flex-direction: column; gap: 0;
+}
+.nav-panel::-webkit-scrollbar { width: 4px; }
+.nav-panel::-webkit-scrollbar-thumb { background: rgba(99,120,255,0.3); border-radius: 4px; }
+
+.nav-section-label {
+  font-size: 9.5px; font-weight: 700; text-transform: uppercase; letter-spacing: .1em;
+  color: #475569; padding: 14px 20px 6px; margin-top: 6px;
+}
+.nav-item {
+  display: flex; align-items: center; gap: 10px;
+  padding: 10px 20px; cursor: pointer;
+  border-left: 3px solid transparent;
+  transition: all .18s; position: relative;
+  user-select: none;
+}
+.nav-item:hover { background: rgba(99,120,255,0.07); }
+.nav-item.active {
+  background: linear-gradient(90deg, rgba(99,120,255,0.18) 0%, transparent 100%);
+  border-left-color: #6378ff;
+}
+.nav-icon {
+  width: 30px; height: 30px; border-radius: 8px; flex-shrink: 0;
+  display: flex; align-items: center; justify-content: center;
+  font-size: 14px; transition: all .18s;
+}
+.nav-item:not(.active) .nav-icon { background: rgba(255,255,255,0.05); }
+.ni-about     .nav-icon { background: linear-gradient(135deg,#3b82f6,#1d4ed8); }
+.ni-cleaning  .nav-icon { background: linear-gradient(135deg,#ef4444,#b91c1c); }
+.ni-dist      .nav-icon { background: linear-gradient(135deg,#8b5cf6,#6d28d9); }
+.ni-corr      .nav-icon { background: linear-gradient(135deg,#10b981,#065f46); }
+.nav-item:not(.active) .nav-icon { background: rgba(255,255,255,0.06); filter:grayscale(.6); }
+
+.nav-text { flex: 1; }
+.nav-text .nt-title { font-size: 12.5px; font-weight: 600; color: #cbd5e1; }
+.nav-text .nt-sub   { font-size: 10.5px; color: #475569; margin-top: 1px; }
+.nav-item.active .nt-title { color: #e2e8f0; }
+.nav-pill {
+  font-size: 9.5px; font-weight: 700; padding: 2px 7px; border-radius: 20px;
+  background: rgba(99,120,255,0.18); color: #818cf8;
+}
+
+.nav-divider { height: 1px; background: rgba(255,255,255,0.05); margin: 8px 20px; }
+
+/* Quick stats at bottom of nav */
+.nav-stats {
+  margin-top: auto; padding: 16px 16px 8px;
+  border-top: 1px solid rgba(255,255,255,0.05);
+}
+.ns-row {
+  display: flex; justify-content: space-between;
+  font-size: 10.5px; padding: 4px 0;
+  border-bottom: 1px solid rgba(255,255,255,0.04);
+}
+.ns-row:last-child { border-bottom: none; }
+.ns-label { color: #475569; }
+.ns-val   { color: #94a3b8; font-weight: 600; }
+.ns-val.good { color: #34d399; }
+.ns-val.warn { color: #fbbf24; }
+
+/* ═══════════════════════════════════════════════════════════
+   CENTRE — CONTENT
+═══════════════════════════════════════════════════════════ */
+.content-panel {
+  background: #f7f8fa;
+  overflow: hidden; position: relative;
+}
+.content-panel iframe {
+  width: 100%; height: 100%;
+  border: none; display: block;
+  transition: opacity .22s;
+}
+.content-panel iframe.loading { opacity: 0; }
+
+/* Loading overlay */
+.load-overlay {
+  position: absolute; inset: 0;
+  background: linear-gradient(135deg,#0d0f1a 0%,#161b2e 100%);
+  display: flex; flex-direction: column; align-items: center; justify-content: center;
+  gap: 16px; z-index: 10; transition: opacity .3s;
+}
+.load-overlay.hidden { opacity: 0; pointer-events: none; }
+.spinner {
+  width: 36px; height: 36px; border-radius: 50%;
+  border: 3px solid rgba(99,120,255,0.2);
+  border-top-color: #6378ff;
+  animation: spin .7s linear infinite;
+}
+@keyframes spin { to { transform: rotate(360deg); } }
+.load-overlay p { font-size: 12px; color: #64748b; }
+
+/* ═══════════════════════════════════════════════════════════
+   RIGHT — SUMMARY PANEL
+═══════════════════════════════════════════════════════════ */
+.right-panel {
+  background: linear-gradient(180deg, #111827 0%, #0f1521 100%);
+  border-left: 1px solid rgba(99,120,255,0.12);
+  overflow-y: auto; padding: 0;
+  display: flex; flex-direction: column;
+}
+.right-panel::-webkit-scrollbar { width: 4px; }
+.right-panel::-webkit-scrollbar-thumb { background: rgba(99,120,255,0.3); border-radius: 4px; }
+
+/* Right panel header */
+.rp-header {
+  padding: 16px 18px 12px;
+  border-bottom: 1px solid rgba(255,255,255,0.06);
+  background: rgba(99,120,255,0.05);
+}
+.rp-header .rp-title {
+  font-size: 11px; font-weight: 700; text-transform: uppercase;
+  letter-spacing: .09em; color: #818cf8; margin-bottom: 2px;
+}
+.rp-header .rp-sub { font-size: 10.5px; color: #475569; }
+
+/* KPI cards in right panel */
+.rp-kpi-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; padding: 12px; }
+.rp-kpi {
+  background: rgba(255,255,255,0.03); border: 1px solid rgba(255,255,255,0.07);
+  border-radius: 8px; padding: 10px 10px 8px;
+}
+.rp-kpi .kpi-val { font-size: 18px; font-weight: 800; line-height: 1.1; }
+.rp-kpi .kpi-lbl { font-size: 9.5px; color: #475569; text-transform: uppercase; letter-spacing: .06em; margin-top: 3px; }
+.kv-blue   { color: #60a5fa; }
+.kv-purple { color: #a78bfa; }
+.kv-green  { color: #34d399; }
+.kv-amber  { color: #fbbf24; }
+.kv-red    { color: #f87171; }
+
+/* Right panel sections */
+.rp-section { padding: 12px 14px; border-bottom: 1px solid rgba(255,255,255,0.05); }
+.rp-section-title {
+  font-size: 10px; font-weight: 700; text-transform: uppercase;
+  letter-spacing: .09em; color: #475569; margin-bottom: 10px;
+}
+
+/* Insight list */
+.insight-list { display: flex; flex-direction: column; gap: 7px; }
+.insight-row {
+  display: flex; gap: 8px; align-items: flex-start;
+  padding: 8px 10px; border-radius: 7px;
+  background: rgba(255,255,255,0.03); border: 1px solid rgba(255,255,255,0.05);
+  font-size: 11.5px; color: #94a3b8; line-height: 1.45;
+}
+.insight-row .ir-icon {
+  width: 20px; height: 20px; border-radius: 5px;
+  display: flex; align-items: center; justify-content: center;
+  font-size: 11px; flex-shrink: 0; margin-top: 1px;
+}
+.ir-blue   { background: rgba(96,165,250,0.15); color: #60a5fa; }
+.ir-purple { background: rgba(167,139,250,0.15); color: #a78bfa; }
+.ir-green  { background: rgba(52,211,153,0.15); color: #34d399; }
+.ir-amber  { background: rgba(251,191,36,0.15); color: #fbbf24; }
+.ir-red    { background: rgba(248,113,113,0.15); color: #f87171; }
+.insight-row strong { color: #e2e8f0; }
+
+/* Bar chart in panel */
+.mini-bar-row { display: flex; align-items: center; gap: 8px; margin-bottom: 7px; }
+.mini-bar-label { font-size: 10.5px; color: #64748b; min-width: 70px; text-align: right; }
+.mini-bar-track { flex: 1; background: rgba(255,255,255,0.06); border-radius: 3px; height: 8px; overflow: hidden; }
+.mini-bar-fill  { height: 100%; border-radius: 3px; }
+.mini-bar-val   { font-size: 10.5px; color: #94a3b8; min-width: 36px; }
+
+/* Status pill */
+.status-row {
+  display: flex; align-items: center; justify-content: space-between;
+  padding: 7px 0; border-bottom: 1px solid rgba(255,255,255,0.04);
+  font-size: 11.5px;
+}
+.status-row:last-child { border-bottom: none; }
+.status-label { color: #64748b; }
+.status-val { font-weight: 600; }
+.sv-pass { color: #34d399; }
+.sv-warn { color: #fbbf24; }
+.sv-fail { color: #f87171; }
+
+/* Panel view containers — show/hide based on active nav */
+.rp-view { display: none; }
+.rp-view.active { display: block; }
+
+/* ═══════════════════════════════════════════════════════════
+   BOTTOM STATUS BAR
+═══════════════════════════════════════════════════════════ */
+.statusbar {
+  position: fixed; bottom: 0; left: 220px; right: 270px; height: 24px;
+  background: rgba(13,15,26,0.95); border-top: 1px solid rgba(99,120,255,0.1);
+  display: flex; align-items: center; padding: 0 16px; gap: 20px;
+  font-size: 10.5px; color: #475569; z-index: 50;
+}
+.sb-item { display: flex; align-items: center; gap: 5px; }
+.sb-dot { width: 6px; height: 6px; border-radius: 50%; background: #34d399; }
+
+</style>
+</head>
+<body>
+
+<!-- ══════════════════ TOP BAR ══════════════════ -->
+<div class="topbar">
+  <div class="topbar-logo">
+    <div class="logo-dot">M</div>
+    <div>
+      Marketing Campaign
+      <span class="logo-sub">Data Analysis Dashboard</span>
+    </div>
+  </div>
+  <div class="topbar-sep"></div>
+  <div class="topbar-dataset">
+    Dataset: <span>marketing_campaign.csv</span> &nbsp;·&nbsp;
+    <span>2,236 rows</span> &nbsp;·&nbsp;
+    <span>29 columns</span> &nbsp;·&nbsp;
+    Analysed with <span>Python + pandas</span>
+  </div>
+  <div class="topbar-right">
+    <span class="topbar-badge badge-live">Python Analysed</span>
+  </div>
+</div>
+
+<!-- ══════════════════ 3-PANEL SHELL ══════════════════ -->
+<div class="shell">
+
+  <!-- ════════════ LEFT NAV ════════════ -->
+  <nav class="nav-panel" id="navPanel">
+
+    <div class="nav-section-label">Analysis Sections</div>
+
+    <div class="nav-item ni-about active" data-section="about" onclick="navigate('about')">
+      <div class="nav-icon">📋</div>
+      <div class="nav-text">
+        <div class="nt-title">About the Data</div>
+        <div class="nt-sub">Overview &amp; column dictionary</div>
+      </div>
+      <span class="nav-pill">S1</span>
+    </div>
+
+    <div class="nav-item ni-cleaning" data-section="cleaning" onclick="navigate('cleaning')">
+      <div class="nav-icon">🧹</div>
+      <div class="nav-text">
+        <div class="nt-title">Data Cleaning</div>
+        <div class="nt-sub">Issues found &amp; fixed</div>
+      </div>
+      <span class="nav-pill">S2</span>
+    </div>
+
+    <div class="nav-item ni-dist" data-section="distribution" onclick="navigate('distribution')">
+      <div class="nav-icon">📊</div>
+      <div class="nav-text">
+        <div class="nt-title">Distribution</div>
+        <div class="nt-sub">Histogram &amp; box plots</div>
+      </div>
+      <span class="nav-pill">S3</span>
+    </div>
+
+    <div class="nav-item ni-corr" data-section="correlation" onclick="navigate('correlation')">
+      <div class="nav-icon">🔗</div>
+      <div class="nav-text">
+        <div class="nt-title">Correlation</div>
+        <div class="nt-sub">Column relationships</div>
+      </div>
+      <span class="nav-pill">S4</span>
+    </div>
+
+    <div class="nav-divider"></div>
+    <div class="nav-section-label">Dataset Quick Stats</div>
+    <div class="nav-stats">
+      <div class="ns-row"><span class="ns-label">Raw rows</span><span class="ns-val">2,240</span></div>
+      <div class="ns-row"><span class="ns-label">Clean rows</span><span class="ns-val good">2,236</span></div>
+      <div class="ns-row"><span class="ns-label">Columns</span><span class="ns-val">29</span></div>
+      <div class="ns-row"><span class="ns-label">Removed rows</span><span class="ns-val warn">4</span></div>
+      <div class="ns-row"><span class="ns-label">Imputed</span><span class="ns-val warn">24</span></div>
+      <div class="ns-row"><span class="ns-label">Duplicates</span><span class="ns-val good">0</span></div>
+      <div class="ns-row"><span class="ns-label">Missing after</span><span class="ns-val good">0</span></div>
+      <div class="ns-row"><span class="ns-label">Avg income</span><span class="ns-val">$51,953</span></div>
+      <div class="ns-row"><span class="ns-label">Avg spend</span><span class="ns-val">$606</span></div>
+      <div class="ns-row"><span class="ns-label">Campaign accept</span><span class="ns-val">27.2%</span></div>
+    </div>
+
+  </nav>
+
+  <!-- ════════════ CENTRE CONTENT ════════════ -->
+  <main class="content-panel" id="contentPanel">
+    <div class="load-overlay" id="loadOverlay">
+      <div class="spinner"></div>
+      <p>Loading section…</p>
+    </div>
+    <iframe id="mainFrame" src="section_about_data.html" title="Content" onload="frameLoaded()"></iframe>
+  </main>
+
+  <!-- ════════════ RIGHT PANEL ════════════ -->
+  <aside class="right-panel" id="rightPanel">
+
+    <!-- ── ABOUT view ── -->
+    <div class="rp-view active" id="rp-about">
+      <div class="rp-header">
+        <div class="rp-title">Section 1 — About Data</div>
+        <div class="rp-sub">Dataset composition &amp; structure</div>
+      </div>
+      <div class="rp-kpi-grid">
+        <div class="rp-kpi"><div class="kpi-val kv-blue">2,240</div><div class="kpi-lbl">Total Rows</div></div>
+        <div class="rp-kpi"><div class="kpi-val kv-purple">29</div><div class="kpi-lbl">Columns</div></div>
+        <div class="rp-kpi"><div class="kpi-val kv-amber">19</div><div class="kpi-lbl">Numerical</div></div>
+        <div class="rp-kpi"><div class="kpi-val kv-green">9</div><div class="kpi-lbl">Categorical</div></div>
+      </div>
+      <div class="rp-section">
+        <div class="rp-section-title">Column Type Breakdown</div>
+        <div class="mini-bar-row"><span class="mini-bar-label">Numerical</span><div class="mini-bar-track"><div class="mini-bar-fill" style="width:65.5%;background:linear-gradient(90deg,#3b82f6,#60a5fa)"></div></div><span class="mini-bar-val">19 cols</span></div>
+        <div class="mini-bar-row"><span class="mini-bar-label">Categorical</span><div class="mini-bar-track"><div class="mini-bar-fill" style="width:31%;background:linear-gradient(90deg,#10b981,#34d399)"></div></div><span class="mini-bar-val">9 cols</span></div>
+        <div class="mini-bar-row"><span class="mini-bar-label">Unique / ID</span><div class="mini-bar-track"><div class="mini-bar-fill" style="width:3.4%;background:linear-gradient(90deg,#8b5cf6,#a78bfa)"></div></div><span class="mini-bar-val">1 col</span></div>
+      </div>
+      <div class="rp-section">
+        <div class="rp-section-title">Key Facts</div>
+        <div class="insight-list">
+          <div class="insight-row"><div class="ir-icon ir-blue">i</div>2 years of transaction data (Jul 2012 – Jun 2014)</div>
+          <div class="insight-row"><div class="ir-icon ir-purple">i</div>5 marketing campaigns tracked per customer</div>
+          <div class="insight-row"><div class="ir-icon ir-amber">i</div>Spending recorded across <strong>6 product categories</strong></div>
+          <div class="insight-row"><div class="ir-icon ir-green">i</div>4 purchase channels: Store, Web, Catalog, Deals</div>
+          <div class="insight-row"><div class="ir-icon ir-red">!</div><strong>24 missing Income values</strong> in raw data</div>
+        </div>
+      </div>
+      <div class="rp-section">
+        <div class="rp-section-title">Customer Demographics</div>
+        <div class="mini-bar-row"><span class="mini-bar-label">Graduation</span><div class="mini-bar-track"><div class="mini-bar-fill" style="width:50.4%;background:linear-gradient(90deg,#6378ff,#818cf8)"></div></div><span class="mini-bar-val">50.4%</span></div>
+        <div class="mini-bar-row"><span class="mini-bar-label">PhD</span><div class="mini-bar-track"><div class="mini-bar-fill" style="width:21.7%;background:linear-gradient(90deg,#6378ff,#818cf8)"></div></div><span class="mini-bar-val">21.7%</span></div>
+        <div class="mini-bar-row"><span class="mini-bar-label">Master</span><div class="mini-bar-track"><div class="mini-bar-fill" style="width:16.6%;background:linear-gradient(90deg,#6378ff,#818cf8)"></div></div><span class="mini-bar-val">16.6%</span></div>
+        <div class="mini-bar-row"><span class="mini-bar-label">2n Cycle</span><div class="mini-bar-track"><div class="mini-bar-fill" style="width:9%;background:linear-gradient(90deg,#6378ff,#818cf8)"></div></div><span class="mini-bar-val">9.0%</span></div>
+        <div class="mini-bar-row"><span class="mini-bar-label">Basic</span><div class="mini-bar-track"><div class="mini-bar-fill" style="width:2.4%;background:linear-gradient(90deg,#6378ff,#818cf8)"></div></div><span class="mini-bar-val">2.4%</span></div>
+      </div>
+    </div>
+
+    <!-- ── CLEANING view ── -->
+    <div class="rp-view" id="rp-cleaning">
+      <div class="rp-header">
+        <div class="rp-title">Section 2 — Data Cleaning</div>
+        <div class="rp-sub">Quality issues found &amp; resolved</div>
+      </div>
+      <div class="rp-kpi-grid">
+        <div class="rp-kpi"><div class="kpi-val kv-red">4</div><div class="kpi-lbl">Rows Removed</div></div>
+        <div class="rp-kpi"><div class="kpi-val kv-amber">24</div><div class="kpi-lbl">Values Imputed</div></div>
+        <div class="rp-kpi"><div class="kpi-val kv-purple">7</div><div class="kpi-lbl">Labels Fixed</div></div>
+        <div class="rp-kpi"><div class="kpi-val kv-green">0</div><div class="kpi-lbl">Duplicates</div></div>
+      </div>
+      <div class="rp-section">
+        <div class="rp-section-title">Diagnostic Checks (10 total)</div>
+        <div class="status-row"><span class="status-label">Duplicate rows</span><span class="status-val sv-pass">✓ None</span></div>
+        <div class="status-row"><span class="status-label">Duplicate IDs</span><span class="status-val sv-pass">✓ None</span></div>
+        <div class="status-row"><span class="status-label">Missing values</span><span class="status-val sv-fail">24 (Income)</span></div>
+        <div class="status-row"><span class="status-label">Age outliers</span><span class="status-val sv-fail">3 removed</span></div>
+        <div class="status-row"><span class="status-label">Income outlier</span><span class="status-val sv-fail">1 removed</span></div>
+        <div class="status-row"><span class="status-label">Invalid categories</span><span class="status-val sv-warn">7 remapped</span></div>
+        <div class="status-row"><span class="status-label">Negative values</span><span class="status-val sv-pass">✓ None</span></div>
+        <div class="status-row"><span class="status-label">Date format</span><span class="status-val sv-pass">✓ Valid</span></div>
+        <div class="status-row"><span class="status-label">Binary cols</span><span class="status-val sv-pass">✓ Valid</span></div>
+        <div class="status-row"><span class="status-label">Constant cols</span><span class="status-val sv-warn">2 dropped</span></div>
+      </div>
+      <div class="rp-section">
+        <div class="rp-section-title">Before → After</div>
+        <div class="mini-bar-row"><span class="mini-bar-label">Rows</span><div class="mini-bar-track"><div class="mini-bar-fill" style="width:99.8%;background:linear-gradient(90deg,#10b981,#34d399)"></div></div><span class="mini-bar-val">2,236</span></div>
+        <div class="mini-bar-row"><span class="mini-bar-label">Cols</span><div class="mini-bar-track"><div class="mini-bar-fill" style="width:93.1%;background:linear-gradient(90deg,#3b82f6,#60a5fa)"></div></div><span class="mini-bar-val">27</span></div>
+        <div class="mini-bar-row"><span class="mini-bar-label">Missing</span><div class="mini-bar-track"><div class="mini-bar-fill" style="width:0%;background:#34d399"></div></div><span class="mini-bar-val">0</span></div>
+      </div>
+      <div class="rp-section">
+        <div class="rp-section-title">New Columns Added</div>
+        <div class="insight-list">
+          <div class="insight-row"><div class="ir-icon ir-blue">+</div><strong>Age</strong> — derived from Year_Birth (28–84)</div>
+          <div class="insight-row"><div class="ir-icon ir-green">+</div><strong>TotalSpend</strong> — sum of all 6 Mnt* cols ($5–$2,525)</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ── DISTRIBUTION view ── -->
+    <div class="rp-view" id="rp-distribution">
+      <div class="rp-header">
+        <div class="rp-title">Section 3 — Distribution</div>
+        <div class="rp-sub">Shape analysis across 17 columns</div>
+      </div>
+      <div class="rp-kpi-grid">
+        <div class="rp-kpi"><div class="kpi-val kv-blue">4</div><div class="kpi-lbl">Near-Normal</div></div>
+        <div class="rp-kpi"><div class="kpi-val kv-amber">4</div><div class="kpi-lbl">Right-Skewed</div></div>
+        <div class="rp-kpi"><div class="kpi-val kv-red">7</div><div class="kpi-lbl">Highly Skewed</div></div>
+        <div class="rp-kpi"><div class="kpi-val kv-purple">2</div><div class="kpi-lbl">Categorical</div></div>
+      </div>
+      <div class="rp-section">
+        <div class="rp-section-title">Near-Normal Columns</div>
+        <div class="insight-list">
+          <div class="insight-row"><div class="ir-icon ir-blue">~</div><strong>Age</strong> — skew 0.09, well spread 28–84</div>
+          <div class="insight-row"><div class="ir-icon ir-blue">~</div><strong>Income</strong> — skew 0.35, slight right tail</div>
+          <div class="insight-row"><div class="ir-icon ir-blue">~</div><strong>Web Visits</strong> — skew 0.21, typical 3–7/month</div>
+          <div class="insight-row"><div class="ir-icon ir-blue">~</div><strong>Recency</strong> — skew 0.00, perfectly uniform 0–99d</div>
+        </div>
+      </div>
+      <div class="rp-section">
+        <div class="rp-section-title">Highly Skewed Columns</div>
+        <div class="insight-list">
+          <div class="insight-row"><div class="ir-icon ir-red">↗</div><strong>Fruits, Fish, Sweets, Gold</strong> — skew &gt;1.9, most spend near zero</div>
+          <div class="insight-row"><div class="ir-icon ir-amber">↗</div><strong>Deals &amp; Catalog</strong> — skew &gt;1.9, few heavy users</div>
+          <div class="insight-row"><div class="ir-icon ir-red">↗</div><strong>TotalSpend</strong> — big mean-median gap ($606 vs $397)</div>
+        </div>
+      </div>
+      <div class="rp-section">
+        <div class="rp-section-title">Outlier Summary</div>
+        <div class="mini-bar-row"><span class="mini-bar-label">MntFruits</span><div class="mini-bar-track"><div class="mini-bar-fill" style="width:85%;background:linear-gradient(90deg,#ef4444,#f87171)"></div></div><span class="mini-bar-val">64</span></div>
+        <div class="mini-bar-row"><span class="mini-bar-label">MntSweets</span><div class="mini-bar-track"><div class="mini-bar-fill" style="width:79%;background:linear-gradient(90deg,#ef4444,#f87171)"></div></div><span class="mini-bar-val">62</span></div>
+        <div class="mini-bar-row"><span class="mini-bar-label">MntFish</span><div class="mini-bar-track"><div class="mini-bar-fill" style="width:73%;background:linear-gradient(90deg,#ef4444,#f87171)"></div></div><span class="mini-bar-val">58</span></div>
+        <div class="mini-bar-row"><span class="mini-bar-label">MntWines</span><div class="mini-bar-track"><div class="mini-bar-fill" style="width:20%;background:linear-gradient(90deg,#f59e0b,#fbbf24)"></div></div><span class="mini-bar-val">16</span></div>
+        <div class="mini-bar-row"><span class="mini-bar-label">MntGold</span><div class="mini-bar-track"><div class="mini-bar-fill" style="width:54%;background:linear-gradient(90deg,#ef4444,#f87171)"></div></div><span class="mini-bar-val">43</span></div>
+      </div>
+    </div>
+
+    <!-- ── CORRELATION view ── -->
+    <div class="rp-view" id="rp-correlation">
+      <div class="rp-header">
+        <div class="rp-title">Section 4 — Correlation</div>
+        <div class="rp-sub">Pearson r between numeric columns</div>
+      </div>
+      <div class="rp-kpi-grid">
+        <div class="rp-kpi"><div class="kpi-val kv-red">0.892</div><div class="kpi-lbl">Top r (Spend↔Wines)</div></div>
+        <div class="rp-kpi"><div class="kpi-val kv-blue">0.789</div><div class="kpi-lbl">Income↔Spend</div></div>
+        <div class="rp-kpi"><div class="kpi-val kv-green">16</div><div class="kpi-lbl">Strong Pairs</div></div>
+        <div class="rp-kpi"><div class="kpi-val kv-purple">−0.65</div><div class="kpi-lbl">Income↔WebVisit</div></div>
+      </div>
+      <div class="rp-section">
+        <div class="rp-section-title">Strongest Positive Correlations</div>
+        <div class="mini-bar-row"><span class="mini-bar-label">Spend↔Wine</span><div class="mini-bar-track"><div class="mini-bar-fill" style="width:89.2%;background:linear-gradient(90deg,#dc2626,#f87171)"></div></div><span class="mini-bar-val">r=0.89</span></div>
+        <div class="mini-bar-row"><span class="mini-bar-label">Spend↔Meat</span><div class="mini-bar-track"><div class="mini-bar-fill" style="width:84.3%;background:linear-gradient(90deg,#dc2626,#f87171)"></div></div><span class="mini-bar-val">r=0.84</span></div>
+        <div class="mini-bar-row"><span class="mini-bar-label">Income↔Spend</span><div class="mini-bar-track"><div class="mini-bar-fill" style="width:78.9%;background:linear-gradient(90deg,#3b82f6,#60a5fa)"></div></div><span class="mini-bar-val">r=0.79</span></div>
+        <div class="mini-bar-row"><span class="mini-bar-label">Spend↔Catalog</span><div class="mini-bar-track"><div class="mini-bar-fill" style="width:77.8%;background:linear-gradient(90deg,#3b82f6,#60a5fa)"></div></div><span class="mini-bar-val">r=0.78</span></div>
+        <div class="mini-bar-row"><span class="mini-bar-label">Meat↔Catalog</span><div class="mini-bar-track"><div class="mini-bar-fill" style="width:72.3%;background:linear-gradient(90deg,#8b5cf6,#a78bfa)"></div></div><span class="mini-bar-val">r=0.72</span></div>
+      </div>
+      <div class="rp-section">
+        <div class="rp-section-title">Strongest Negative Correlations</div>
+        <div class="mini-bar-row"><span class="mini-bar-label">Inc↔WebVisit</span><div class="mini-bar-track"><div class="mini-bar-fill" style="width:64.6%;background:linear-gradient(90deg,#7c3aed,#a78bfa)"></div></div><span class="mini-bar-val">−0.65</span></div>
+        <div class="mini-bar-row"><span class="mini-bar-label">Spend↔Kids</span><div class="mini-bar-track"><div class="mini-bar-fill" style="width:55.7%;background:linear-gradient(90deg,#7c3aed,#a78bfa)"></div></div><span class="mini-bar-val">−0.56</span></div>
+        <div class="mini-bar-row"><span class="mini-bar-label">Inc↔Kids</span><div class="mini-bar-track"><div class="mini-bar-fill" style="width:51%;background:linear-gradient(90deg,#7c3aed,#a78bfa)"></div></div><span class="mini-bar-val">−0.51</span></div>
+      </div>
+      <div class="rp-section">
+        <div class="rp-section-title">Key Insight</div>
+        <div class="insight-list">
+          <div class="insight-row"><div class="ir-icon ir-amber">!</div><strong>Income</strong> is the master driver — it lifts spend, catalog usage, and store visits simultaneously</div>
+          <div class="insight-row"><div class="ir-icon ir-red">!</div>Customers with <strong>young children</strong> spend 55.7% less on average</div>
+          <div class="insight-row"><div class="ir-icon ir-blue">i</div>Catalog buyers are the <strong>highest-value segment</strong> — r=0.78 with total spend</div>
+        </div>
+      </div>
+    </div>
+
+  </aside>
+
+</div><!-- /shell -->
+
+<!-- ════════════ STATUS BAR ════════════ -->
+<div class="statusbar">
+  <div class="sb-item"><div class="sb-dot"></div>Python analysis complete</div>
+  <div class="sb-item">marketing_campaign.csv</div>
+  <div class="sb-item">2,236 clean rows · 29 columns</div>
+  <div class="sb-item">4 sections analysed</div>
+</div>
+
+<script>
+// ═══════════════════════════════════════════
+// NAVIGATION
+// ═══════════════════════════════════════════
+const SECTIONS = {
+  about:        "section_about_data.html",
+  cleaning:     "section_cleaning.html",
+  distribution: "section_distribution.html",
+  correlation:  "section_correlation.html"
+};
+
+let current = "about";
+
+function navigate(section) {
+  if (section === current) return;
+  current = section;
+
+  // Update nav items
+  document.querySelectorAll(".nav-item").forEach(el => {
+    el.classList.toggle("active", el.dataset.section === section);
+  });
+
+  // Update right panel views
+  document.querySelectorAll(".rp-view").forEach(el => {
+    el.classList.toggle("active", el.id === "rp-" + section);
+  });
+
+  // Show loading overlay, load iframe
+  const overlay = document.getElementById("loadOverlay");
+  const frame   = document.getElementById("mainFrame");
+  overlay.classList.remove("hidden");
+  frame.src = SECTIONS[section];
+}
+
+function frameLoaded() {
+  const overlay = document.getElementById("loadOverlay");
+  // slight delay for smooth fade
+  setTimeout(() => overlay.classList.add("hidden"), 120);
+}
+</script>
+
+</body>
+</html>
